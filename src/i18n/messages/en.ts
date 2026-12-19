@@ -89,6 +89,7 @@ export const en: Messages = {
     wallpaper: 'Wallpaper',
     wallpaperHint: 'A website cannot see your computer’s desktop: pick your own wallpaper to see it through the glass.',
     upload: 'Use my wallpaper',
+    nativeWallpaper: 'Mac app: your real desktop wallpaper shows through the glass.',
     removeImage: 'Remove my image',
     tooLarge: 'This image cannot be saved on this device.',
     sliders: {

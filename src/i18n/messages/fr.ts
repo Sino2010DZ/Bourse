@@ -89,6 +89,7 @@ export const fr = {
     wallpaper: 'Fond d’écran',
     wallpaperHint: 'Un site ne peut pas voir le bureau de votre ordinateur : choisissez votre propre fond d’écran pour le retrouver à travers le verre.',
     upload: 'Utiliser mon fond d’écran',
+    nativeWallpaper: 'Application Mac : votre vrai fond d’écran est visible à travers le verre.',
     removeImage: 'Retirer mon image',
     tooLarge: 'Image impossible à enregistrer sur cet appareil.',
     sliders: {

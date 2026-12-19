@@ -26,7 +26,13 @@ alertes), sans publicité ni page Premium. Le code du Premium payant est gardé 
 | Portefeuille (Premium) : valeur, gains et pertes par devise | ✅ * |
 | Alertes de prix par notification (Premium) | ✅ * |
 | Français / anglais, prêt pour d’autres langues | ✅ |
-| Mode clair / sombre, design « verre » | ✅ |
+| Design **Liquid Glass** : verre réglable (10 réglages, 5 préréglages dont Dynamic Island), reflets, réfraction | ✅ |
+| Barre latérale rétractable, capsule de sélection animée, recherche universelle ⌘K | ✅ |
+| Accueil : portefeuille en CHF, graphique panoramique, indices mondiaux, favoris, répartition, actualités | ✅ |
+| Pages Marchés, Actualités, Calendrier économique, menus contextuels | ✅ |
+| Animations « ressort », transitions entre pages, accessibilité macOS respectée | ✅ |
+| Application Mac native : vrai fond d’écran à travers le verre | ✅ codée, à compiler sur Mac |
+| Mode clair / sombre | ✅ |
 | App installable (PWA), iPhone compris | ✅ |
 | Message d’avertissement, CGU, confidentialité, bandeau cookies | ✅ |
 | Paiement Stripe (abonnement mensuel / annuel, espace client) | ✅ codé, s’active avec les clés |
@@ -47,6 +53,8 @@ affichés par TradingView, mais les totaux et les alertes attendent.
 5. [Plus tard : nom de domaine, Stripe, AdSense](docs/4-PLUS-TARD.md)
 6. [E-mails de connexion en français et anglais](docs/5-EMAILS.md)
 7. [Mail prêt à envoyer à EODHD (licence des données)](docs/MAIL-EODHD.md)
+8. [Application Mac : votre vrai fond d’écran à travers le verre](docs/6-APP-MAC.md)
+9. [Le design Liquid Glass et le panneau Apparence](docs/7-LIQUID-GLASS.md)
 
 ## Pour les développeurs
 

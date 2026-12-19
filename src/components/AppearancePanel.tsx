@@ -3,6 +3,7 @@ import { useI18n, type MessageKey } from '../i18n'
 import { useGlass, WALLPAPERS } from '../glass/GlassContext'
 import { DEFAULT_PRESET, PRESETS, PRESET_ORDER, RANGES, SETTING_KEYS, type PresetId } from '../glass/settings'
 import { Icon } from './Icon'
+import { IS_MAC_SHELL } from '../glass/shell'
 
 // Réduit l'image choisie (au plus 2400 px) pour pouvoir la garder sur l'appareil.
 async function compressImage(file: File): Promise<string> {
@@ -84,6 +85,9 @@ export function AppearancePanel() {
         })}
       </div>
 
+      {IS_MAC_SHELL ? (
+        <p className="notice ok"><Icon name="check" size={16} /> {t('appearance.nativeWallpaper')}</p>
+      ) : (
       <div>
         <span className="label">{t('appearance.wallpaper')}</span>
         <p className="muted small" style={{ marginBottom: 10 }}>{t('appearance.wallpaperHint')}</p>
@@ -104,6 +108,7 @@ export function AppearancePanel() {
         </div>
         {error && <p className="notice warn" role="alert" style={{ marginTop: 10 }}>{t('appearance.tooLarge')}</p>}
       </div>
+      )}
 
       {preset !== DEFAULT_PRESET && (
         <button type="button" className="link-btn" onClick={() => applyPreset(DEFAULT_PRESET)} style={{ alignSelf: 'flex-start' }}>

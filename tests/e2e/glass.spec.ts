@@ -150,3 +150,15 @@ test('accessibilité : « Réduire la transparence » rend le verre opaque', asy
   const filter = await page.locator('.sidebar, .topbar').first().evaluate((el) => getComputedStyle(el).backdropFilter)
   expect(filter).toBe('none')
 })
+
+test('mode application Mac : fond transparent, sans fond d’écran simulé', async ({ page }) => {
+  await setup(page)
+  await page.goto('/?shell=mac')
+  await expect(page.locator('html')).toHaveAttribute('data-shell', 'mac')
+  await expect(page.locator('.wallpaper')).toHaveCount(0)
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
+  // Le mode est conservé pendant la navigation
+  await page.goto('/settings')
+  await expect(page.locator('html')).toHaveAttribute('data-shell', 'mac')
+  await expect(page.getByText('votre vrai fond d’écran est visible')).toBeVisible()
+})
