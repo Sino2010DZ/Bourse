@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useI18n, LANGUAGES, type Lang } from '../i18n'
 import { useAuth } from '../context/AuthContext'
 import { useTheme, type ThemeChoice } from '../context/ThemeContext'
+import { AppearancePanel } from '../components/AppearancePanel'
+import { Segmented } from '../components/Segmented'
 import { useInstallPrompt } from '../components/InstallBanner'
 import { NotificationsControl } from './Alerts'
 import { isStandalone } from '../lib/push'
@@ -11,7 +13,7 @@ import { supabase } from '../lib/supabase'
 import { premiumModeActive } from '../config'
 import { openPortal } from '../lib/billing'
 
-export function Account() {
+export function Settings() {
   const { t, lang, setLang, intl } = useI18n()
   const { user, plan, configured, signOut, session, renewsAt, hasBilling, refreshPlan } = useAuth()
   const [params, setParams] = useSearchParams()
@@ -46,9 +48,12 @@ export function Account() {
 
   return (
     <div className="page">
-      <h1>{t('account.title')}</h1>
-
-      <section className="card glass">
+      <div className="hero"><h1>{t('settingsPage.title')}</h1></div>
+      <div className="settings-grid">
+      <AppearancePanel />
+      <div className="dash-col" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gap)' }}>
+      <section className="card glass settings">
+        <h2>{t('settingsPage.account')}</h2>
         {user ? (
           <>
             <p><strong>{user.email}</strong></p>
@@ -78,6 +83,7 @@ export function Account() {
       </section>
 
       <section className="card glass settings">
+        <h2>{t('settingsPage.general')}</h2>
         <label>{t('account.language')}
           <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
             {(Object.keys(LANGUAGES) as Lang[]).map((l) => <option key={l} value={l}>{LANGUAGES[l].label}</option>)}
@@ -85,11 +91,8 @@ export function Account() {
         </label>
         <div>
           <span className="label">{t('account.theme')}</span>
-          <div className="segmented">
-            {(['system', 'light', 'dark'] as ThemeChoice[]).map((c) => (
-              <button key={c} className={choice === c ? 'on' : ''} aria-pressed={choice === c} onClick={() => setChoice(c)}>{t(`account.themes.${c}`)}</button>
-            ))}
-          </div>
+          <Segmented role="group" label={t('account.theme')} value={choice} onChange={(c) => setChoice(c)}
+            options={(['system', 'light', 'dark'] as ThemeChoice[]).map((c) => ({ value: c, label: t(`account.themes.${c}`) }))} />
         </div>
         <div>
           <span className="label">{t('account.notifications')}</span>
@@ -101,7 +104,15 @@ export function Account() {
             : install ? <button className="btn" onClick={install}>{t('install.button')}</button>
             : <p className="small muted">{t('account.installIos')}</p>}
         </div>
-        <button className="link-btn" onClick={openConsentSettings}>{t('account.cookieSettings')}</button>
+      </section>
+
+      <section className="card glass settings">
+        <h2>{t('settingsPage.legal')}</h2>
+        <div className="actions">
+          <Link className="btn btn-sm" to="/legal/terms">{t('legal.terms')}</Link>
+          <Link className="btn btn-sm" to="/legal/privacy">{t('legal.privacy')}</Link>
+          <button className="btn btn-sm" onClick={openConsentSettings}>{t('account.cookieSettings')}</button>
+        </div>
       </section>
 
       {user && (
@@ -109,6 +120,8 @@ export function Account() {
           <button className="btn btn-danger" onClick={() => void deleteAccount()}>{t('account.deleteAccount')}</button>
         </section>
       )}
+      </div>
+      </div>
     </div>
   )
 }

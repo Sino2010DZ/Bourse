@@ -11,9 +11,11 @@ interface Props {
   onAdd?: (s: SymbolInfo) => void
   isAdded?: (tv: string) => boolean
   autoFocus?: boolean
+  // Raccourci clavier affiché dans le champ (ex. ⌘K)
+  shortcut?: string
 }
 
-export function SymbolSearch({ onSelect, onAdd, isAdded, autoFocus }: Props) {
+export function SymbolSearch({ onSelect, onAdd, isAdded, autoFocus, shortcut }: Props) {
   const { t } = useI18n()
   const [query, setQuery] = useState('')
   const [market, setMarket] = useState<Market | 'all'>('all')
@@ -46,7 +48,7 @@ export function SymbolSearch({ onSelect, onAdd, isAdded, autoFocus }: Props) {
 
   return (
     <div className="search">
-      <div className="search-box glass">
+      <div className="search-box">
         <Icon name="search" />
         <input
           type="search"
@@ -66,9 +68,10 @@ export function SymbolSearch({ onSelect, onAdd, isAdded, autoFocus }: Props) {
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           onKeyDown={onKey}
         />
+        {shortcut && !query && <kbd className="kbd" aria-hidden="true">{shortcut}</kbd>}
       </div>
       {open && (
-        <div className="search-pop glass">
+        <div className="search-pop glass glass-strong">
           <div className="chips" role="group">
             {MARKETS.map((m) => (
               <button key={m} type="button" className={`chip ${market === m ? 'on' : ''}`}

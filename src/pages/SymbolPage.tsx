@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useI18n, type MessageKey } from '../i18n'
 import { useTheme } from '../context/ThemeContext'
@@ -9,6 +9,10 @@ import { Icon } from '../components/Icon'
 import { AdSlot } from '../components/AdSlot'
 import { displayTicker, getSymbol } from '../lib/symbols'
 import { useQuotes } from '../lib/useQuotes'
+import { Segmented } from '../components/Segmented'
+import { AnimatedNumber } from '../components/AnimatedNumber'
+import { writeJson } from '../lib/storage'
+import { LAST_SYMBOL_KEY } from './Charts'
 
 // Périodes du graphique : intervalle des bougies + plage affichée.
 export const PERIODS = {
@@ -32,6 +36,8 @@ export function SymbolPage() {
   const { quotes } = useQuotes(info ? [tv] : [])
   const q = quotes[tv]
 
+  useEffect(() => { if (info) writeJson(LAST_SYMBOL_KEY, tv) }, [tv, info])
+
   if (!info) return <div className="page"><p>{t('notFound')}</p></div>
 
   const inList = watchlist.includes(tv)
@@ -47,14 +53,14 @@ export function SymbolPage() {
         <div className="symbol-side"><Watchlist compact current={tv} /></div>
         <div className="symbol-main">
           <div className="symbol-head">
-            <Link to="/" className="icon-btn back" aria-label={t('common.back')}><Icon name="back" /></Link>
+            <Link to="/watchlist" viewTransition className="icon-btn back" aria-label={t('common.back')}><Icon name="back" /></Link>
             <div>
               <h1>{info.name} <span className="muted ticker">{displayTicker(tv)}</span></h1>
               <p className="muted small">{tv.split(':')[0]} · {t(`search.types.${info.type}`)} · {info.currency}</p>
             </div>
             {q && (
               <div className="head-quote">
-                <span className="price big">{formatMoney(q.price, info.currency === 'GBX' ? null : info.currency)}</span>
+                <AnimatedNumber className="price big" value={q.price} format={(n) => formatMoney(n, info.currency === 'GBX' ? null : info.currency)} />
                 <Change pct={q.changePct} />
               </div>
             )}
@@ -70,14 +76,9 @@ export function SymbolPage() {
           {msg && <p className="notice warn" role="alert">{msg} <Link to="/pricing">{t('common.upgrade')}</Link></p>}
 
           <section className="card glass chart-card">
-            <div className="segmented" role="tablist" aria-label={t('symbol.periodsLabel')}>
-              {(Object.keys(PERIODS) as Period[]).map((p) => (
-                <button key={p} role="tab" aria-selected={period === p} className={period === p ? 'on' : ''} onClick={() => setPeriod(p)}>
-                  {t(`symbol.periods.${p}` as MessageKey)}
-                </button>
-              ))}
-            </div>
-            <TradingViewWidget widget="advanced-chart" className="chart"
+            <Segmented label={t('symbol.periodsLabel')} value={period} onChange={setPeriod}
+              options={(Object.keys(PERIODS) as Period[]).map((p) => ({ value: p, label: t(`symbol.periods.${p}` as MessageKey) }))} />
+            <TradingViewWidget widget="advanced-chart" className="chart candles"
               config={{
                 autosize: true,
                 symbol: tv,
@@ -87,8 +88,8 @@ export function SymbolPage() {
                 theme,
                 style: '1',
                 locale: lang,
-                backgroundColor: 'rgba(0,0,0,0)',
-                gridColor: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+                backgroundColor: theme === 'dark' ? '#0e1322' : '#fbfcff',
+                gridColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
                 hide_side_toolbar: true,
                 hide_top_toolbar: false,
                 allow_symbol_change: false,
