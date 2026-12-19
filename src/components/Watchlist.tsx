@@ -1,11 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useI18n } from '../i18n'
 import { useData } from '../context/DataContext'
 import { useTheme } from '../context/ThemeContext'
 import { useQuotes } from '../lib/useQuotes'
 import { displayTicker, getSymbol, SUGGESTIONS } from '../lib/symbols'
 import { Icon } from './Icon'
+import { useContextMenu } from './ContextMenu'
+import { AnimatedNumber } from './AnimatedNumber'
 import { SymbolSearch } from './SymbolSearch'
 import { TradingViewWidget } from './TradingViewWidget'
 import type { Quote } from '../lib/types'
@@ -24,7 +26,8 @@ export function PriceCell({ symbol, quote }: { symbol: string; quote?: Quote }) 
   if (quote) {
     return (
       <span className="price-cell">
-        <span className="price">{formatMoney(quote.price, getSymbol(symbol)?.currency === 'GBX' ? null : getSymbol(symbol)?.currency)}</span>
+        <AnimatedNumber className="price" value={quote.price}
+          format={(n) => formatMoney(n, getSymbol(symbol)?.currency === 'GBX' ? null : getSymbol(symbol)?.currency)} />
         <Change pct={quote.changePct} />
       </span>
     )
@@ -36,8 +39,10 @@ export function PriceCell({ symbol, quote }: { symbol: string; quote?: Quote }) 
   )
 }
 
-export function Watchlist({ compact = false, current }: { compact?: boolean; current?: string }) {
+export function Watchlist({ compact = false, current, limit, title }: { compact?: boolean; current?: string; limit?: number; title?: string }) {
   const { t, intl } = useI18n()
+  const titleId = useId()
+  const openMenu = useContextMenu()
   const { watchlist, watchLimit, addWatch, removeWatch, loading } = useData()
   const { quotes, updatedAt } = useQuotes(watchlist)
   const [message, setMessage] = useState<string | null>(null)
@@ -49,13 +54,22 @@ export function Watchlist({ compact = false, current }: { compact?: boolean; cur
   }
 
   const suggestions = SUGGESTIONS.filter((s) => !watchlist.includes(s)).slice(0, 6)
+  const shown = limit ? watchlist.slice(0, limit) : watchlist
+  const menuFor = (tv: string) => [
+    { label: t('ctx.open'), icon: 'chart' as const, onSelect: () => navigate(symbolPath(tv), { viewTransition: true }) },
+    { label: t('ctx.alert'), icon: 'bell' as const, onSelect: () => navigate(`/alerts?symbol=${encodeURIComponent(tv)}`, { viewTransition: true }) },
+    { label: t('ctx.position'), icon: 'portfolio' as const, onSelect: () => navigate(`/portfolio?symbol=${encodeURIComponent(tv)}`, { viewTransition: true }) },
+    { label: t('ctx.remove'), icon: 'trash' as const, danger: true, separatorBefore: true, onSelect: () => void removeWatch(tv) },
+  ]
   const limitLabel = Number.isFinite(watchLimit) ? t('watchlist.count', { count: watchlist.length, limit: watchLimit }) : String(watchlist.length)
 
   return (
-    <section className={`card glass watchlist ${compact ? 'compact' : ''}`} aria-labelledby="wl-title">
+    <section className={`card glass watchlist ${compact ? 'compact' : ''}`} aria-labelledby={titleId}>
       <div className="card-head">
-        <h2 id="wl-title">{t('watchlist.title')}</h2>
-        <span className="muted small" data-testid="wl-count">{limitLabel}</span>
+        <h2 id={titleId}>{title ?? t('watchlist.title')}</h2>
+        {compact
+          ? <Link to="/watchlist" viewTransition className="small">{t('home.seeAll')}</Link>
+          : <span className="muted small" data-testid="wl-count">{limitLabel}</span>}
       </div>
 
       {!compact && (
@@ -75,7 +89,7 @@ export function Watchlist({ compact = false, current }: { compact?: boolean; cur
         </div>
       ) : (
         <ul className="wl-list">
-          {watchlist.map((tv) => {
+          {shown.map((tv) => {
             const info = getSymbol(tv)
             const quote = quotes[tv]
             const removeBtn = !compact && (
@@ -86,16 +100,16 @@ export function Watchlist({ compact = false, current }: { compact?: boolean; cur
             if (!quote) {
               // Sans prix serveur : le widget TradingView affiche nom, cours et variation.
               return (
-                <li key={tv} className={`wl-row widget ${current === tv ? 'current' : ''}`}>
-                  <Link to={symbolPath(tv)} className="wl-overlay" aria-label={info?.name ?? tv} />
+                <li key={tv} className={`wl-row widget ${current === tv ? 'current' : ''}`} onContextMenu={(e) => openMenu(e, menuFor(tv))}>
+                  <Link to={symbolPath(tv)} viewTransition className="wl-overlay" aria-label={info?.name ?? tv} />
                   <PriceCell symbol={tv} />
                   {removeBtn}
                 </li>
               )
             }
             return (
-              <li key={tv} className={`wl-row ${current === tv ? 'current' : ''}`}>
-                <Link to={symbolPath(tv)} className="wl-main" aria-label={info?.name ?? tv}>
+              <li key={tv} className={`wl-row ${current === tv ? 'current' : ''}`} onContextMenu={(e) => openMenu(e, menuFor(tv))}>
+                <Link to={symbolPath(tv)} viewTransition className="wl-main" aria-label={info?.name ?? tv}>
                   <span className="sym">{displayTicker(tv)}</span>
                   <span className="name">{info?.name ?? tv}</span>
                 </Link>

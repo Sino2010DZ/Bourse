@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { useData } from '../context/DataContext'
@@ -11,6 +11,9 @@ import { Icon } from '../components/Icon'
 import { useQuotes } from '../lib/useQuotes'
 import { computePortfolio } from '../lib/portfolio'
 import { displayTicker, getSymbol } from '../lib/symbols'
+import { useFxChf } from '../lib/fx'
+import { portfolioChf } from '../lib/allocation'
+import { AnimatedNumber } from '../components/AnimatedNumber'
 
 const CURRENCIES = ['CHF', 'EUR', 'USD', 'GBP', 'GBX']
 
@@ -27,6 +30,9 @@ export function Portfolio() {
   const [date, setDate] = useState('')
   const [error, setError] = useState<string | null>(null)
   const { enabled, quotes } = useQuotes(positions.map((p) => p.symbol))
+  const multiCurrency = new Set(positions.map((p) => p.currency)).size > 1
+  const fx = useFxChf(multiCurrency)
+  const chfTotal = useMemo(() => portfolioChf(positions, quotes, fx), [positions, quotes, fx])
 
   if (!PLAN_LIMITS[plan].portfolio) {
     return <div className="page"><h1>{t('portfolio.title')}</h1><PremiumGate /></div>
@@ -54,8 +60,15 @@ export function Portfolio() {
 
       {totals.length > 0 && (
         <section className="totals" aria-label={t('portfolio.totalsByCurrency')}>
-          {totals.map((tot) => (
-            <div key={tot.currency} className="card glass total-card">
+          {multiCurrency && fx && chfTotal.complete && (
+            <div className="card glass total-card rise lift" style={{ boxShadow: 'inset 0 0 0 1.5px var(--blue)' }}>
+              <span className="muted small">{t('portfolio.total')} · CHF</span>
+              <AnimatedNumber className="price big" value={chfTotal.value} format={(n) => money(n, 'CHF')} />
+              <span className="muted small">{t('home.fxNote', { date: new Date(fx.date).toLocaleDateString() })}</span>
+            </div>
+          )}
+          {totals.map((tot, i) => (
+            <div key={tot.currency} className="card glass total-card rise lift" style={{ '--i': i + 1 } as CSSProperties}>
               <span className="muted small">{t('portfolio.total')} {tot.currency}</span>
               <span className="price big" data-testid={`total-${tot.currency}`}>{money(tot.value ?? tot.cost, tot.currency)}</span>
               <span className="muted small">{t('portfolio.cost')} : {money(tot.cost, tot.currency)}</span>

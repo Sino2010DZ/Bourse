@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useApplyGlass, useGlass } from '../glass/GlassContext'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
 type Resolved = 'light' | 'dark'
@@ -23,11 +24,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mq?.removeEventListener('change', onChange)
   }, [])
 
-  const theme: Resolved = choice === 'system' ? system : choice
+  // Un verre réglé très sombre (préréglage Midnight) impose le texte clair.
+  const { settings } = useGlass()
+  const theme: Resolved = settings.brightness < -15 ? 'dark' : choice === 'system' ? system : choice
+  useApplyGlass(theme)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b1020' : '#eef2fb')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#07090f' : '#e9edf5')
   }, [theme])
 
   const value = useMemo(() => ({

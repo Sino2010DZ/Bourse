@@ -167,6 +167,10 @@ export function searchSymbols(query: string, market: Market | 'all' = 'all', lim
   return scored.sort((a, b) => b.score - a.score || a.s.name.localeCompare(b.s.name)).slice(0, limit).map((x) => x.s)
 }
 
+// Valeurs dont la bourse n'autorise pas l'affichage dans les widgets gratuits
+// de TradingView (elles restent cherchables, avec un graphique sur TradingView).
+export const WIDGET_RESTRICTED = new Set(['SIX:ROG'])
+
 export const SUGGESTIONS = ['SIX:NESN', 'NASDAQ:AAPL', 'SIX:NOVN', 'NASDAQ:NVDA', 'XETR:SAP', 'EURONEXT:MC', 'BINANCE:BTCUSDT', 'AMEX:SPY']
 
-export const TICKER_TAPE = ['SIX:NESN', 'SIX:ROG', 'SIX:UBSG', 'NASDAQ:AAPL', 'NASDAQ:NVDA', 'NASDAQ:MSFT', 'XETR:SAP', 'EURONEXT:ASML', 'BINANCE:BTCUSDT', 'BINANCE:ETHUSDT']
+export const TICKER_TAPE = ['SIX:NESN', 'SIX:NOVN', 'SIX:UBSG', 'NASDAQ:AAPL', 'NASDAQ:NVDA', 'NASDAQ:MSFT', 'XETR:SAP', 'EURONEXT:ASML', 'BINANCE:BTCUSDT', 'BINANCE:ETHUSDT']

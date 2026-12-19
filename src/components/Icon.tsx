@@ -1,5 +1,18 @@
 // Petites icônes en SVG (aucune dépendance externe).
 const PATHS = {
+  home: 'M3.5 11L12 3.5l8.5 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20',
+  chart: 'M4 4v16h16M8 15l3.5-4.5 3 2.5L20 6.5',
+  news: 'M4 5.5h12.5v13a1.5 1.5 0 01-1.5 1.5H6A2 2 0 014 18zM16.5 9H20v9a2 2 0 01-2 2M7.5 9h5.5M7.5 12.5h5.5M7.5 16h3',
+  calendar: 'M4 6.5h16V20H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5M8 14h2M14 14h2M8 17h2',
+  list: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
+  sidebar: 'M4 5h16v14H4zM9.5 5v14',
+  moon: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z',
+  globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3.5 9h17M3.5 15h17M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',
+  refresh: 'M20 11a8 8 0 10-2.3 5.7M20 5v6h-6',
   markets: 'M3 17l5-5 4 4 8-8M15 8h5v5',
   portfolio: 'M4 7h16v12H4zM9 7V5h6v2',
   alerts: 'M6 16V11a6 6 0 1112 0v5l2 2H4zM10 20h4',
@@ -22,7 +35,7 @@ export type IconName = keyof typeof PATHS
 export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      strokeWidth={name === 'more' ? 3 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   )

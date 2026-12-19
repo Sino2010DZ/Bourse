@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useI18n, type MessageKey } from '../i18n'
 import { useTheme } from '../context/ThemeContext'
@@ -9,6 +9,10 @@ import { Icon } from '../components/Icon'
 import { AdSlot } from '../components/AdSlot'
 import { displayTicker, getSymbol } from '../lib/symbols'
 import { useQuotes } from '../lib/useQuotes'
+import { Segmented } from '../components/Segmented'
+import { AnimatedNumber } from '../components/AnimatedNumber'
+import { readJson, writeJson } from '../lib/storage'
+import { LAST_SYMBOL_KEY } from './Charts'
 
 // Périodes du graphique : intervalle des bougies + plage affichée.
 export const PERIODS = {
@@ -28,9 +32,13 @@ export function SymbolPage() {
   const { theme } = useTheme()
   const { watchlist, addWatch, removeWatch, watchLimit } = useData()
   const [period, setPeriod] = useState<Period>('y1')
+  const [mode, setModeState] = useState<'candles' | 'line'>(() => readJson('tg.chartMode', 'candles'))
+  const setMode = (m: 'candles' | 'line') => { setModeState(m); writeJson('tg.chartMode', m) }
   const [msg, setMsg] = useState<string | null>(null)
   const { quotes } = useQuotes(info ? [tv] : [])
   const q = quotes[tv]
+
+  useEffect(() => { if (info) writeJson(LAST_SYMBOL_KEY, tv) }, [tv, info])
 
   if (!info) return <div className="page"><p>{t('notFound')}</p></div>
 
@@ -47,14 +55,14 @@ export function SymbolPage() {
         <div className="symbol-side"><Watchlist compact current={tv} /></div>
         <div className="symbol-main">
           <div className="symbol-head">
-            <Link to="/" className="icon-btn back" aria-label={t('common.back')}><Icon name="back" /></Link>
+            <Link to="/watchlist" viewTransition className="icon-btn back" aria-label={t('common.back')}><Icon name="back" /></Link>
             <div>
               <h1>{info.name} <span className="muted ticker">{displayTicker(tv)}</span></h1>
               <p className="muted small">{tv.split(':')[0]} · {t(`search.types.${info.type}`)} · {info.currency}</p>
             </div>
             {q && (
               <div className="head-quote">
-                <span className="price big">{formatMoney(q.price, info.currency === 'GBX' ? null : info.currency)}</span>
+                <AnimatedNumber className="price big" value={q.price} format={(n) => formatMoney(n, info.currency === 'GBX' ? null : info.currency)} />
                 <Change pct={q.changePct} />
               </div>
             )}
@@ -70,14 +78,25 @@ export function SymbolPage() {
           {msg && <p className="notice warn" role="alert">{msg} <Link to="/pricing">{t('common.upgrade')}</Link></p>}
 
           <section className="card glass chart-card">
-            <div className="segmented" role="tablist" aria-label={t('symbol.periodsLabel')}>
-              {(Object.keys(PERIODS) as Period[]).map((p) => (
-                <button key={p} role="tab" aria-selected={period === p} className={period === p ? 'on' : ''} onClick={() => setPeriod(p)}>
-                  {t(`symbol.periods.${p}` as MessageKey)}
-                </button>
-              ))}
+            <div className="card-head" style={{ marginBottom: 0, flexWrap: 'wrap' }}>
+              <Segmented label={t('symbol.periodsLabel')} value={period} onChange={setPeriod}
+                options={(Object.keys(PERIODS) as Period[]).map((p) => ({ value: p, label: t(`symbol.periods.${p}` as MessageKey) }))} />
+              <Segmented label={t('symbol.chartType')} role="radiogroup" value={mode} onChange={setMode}
+                options={[{ value: 'candles', label: t('symbol.candles') }, { value: 'line', label: t('symbol.line') }]} />
             </div>
-            <TradingViewWidget widget="advanced-chart" className="chart"
+            {mode === 'line' ? (
+              <TradingViewWidget widget="symbol-overview" className="chart" attribution={false}
+                config={{
+                  symbols: [[info.name, `${tv}|${PERIODS[period].range}`]], chartOnly: true, width: '100%', height: '100%', autosize: true,
+                  locale: lang, colorTheme: theme, showVolume: false, showMA: false, hideDateRanges: true, hideMarketStatus: true,
+                  scalePosition: 'right', scaleMode: 'Normal', chartType: 'area', isTransparent: true, backgroundColor: 'rgba(0,0,0,0)',
+                  lineWidth: 2, lineColor: theme === 'dark' ? '#0a84ff' : '#007aff',
+                  topColor: theme === 'dark' ? 'rgba(10,132,255,0.28)' : 'rgba(0,122,255,0.18)', bottomColor: 'rgba(0,122,255,0)',
+                  gridLineColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
+                  fontColor: theme === 'dark' ? 'rgba(235,240,255,0.6)' : 'rgba(20,24,40,0.55)',
+                }} />
+            ) : (
+            <TradingViewWidget widget="advanced-chart" className="chart candles"
               config={{
                 autosize: true,
                 symbol: tv,
@@ -87,8 +106,8 @@ export function SymbolPage() {
                 theme,
                 style: '1',
                 locale: lang,
-                backgroundColor: 'rgba(0,0,0,0)',
-                gridColor: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+                backgroundColor: theme === 'dark' ? '#0e1322' : '#fbfcff',
+                gridColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
                 hide_side_toolbar: true,
                 hide_top_toolbar: false,
                 allow_symbol_change: false,
@@ -98,7 +117,8 @@ export function SymbolPage() {
                 studies: ['MASimple@tv-basicstudies'],
                 support_host: 'https://www.tradingview.com',
               }} />
-            <p className="muted small">{t('symbol.indicators')} · {t('watchlist.delayed')}</p>
+            )}
+            <p className="muted small">{mode === 'candles' ? `${t('symbol.indicators')} · ` : ''}{t('watchlist.delayed')}</p>
           </section>
 
           <div className="grid-2">

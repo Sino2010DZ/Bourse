@@ -8,17 +8,18 @@ test('accueil : message obligatoire visible, en français', async ({ page }) => 
   await page.goto('/')
   await expect(page.getByRole('note')).toContainText(DISCLAIMER)
   await expect(page.getByRole('note')).toBeInViewport()
-  await expect(page.getByRole('heading', { name: 'Marchés' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Bonjour|Bon après-midi|Bonsoir/ })).toBeVisible()
+  await expect(page.getByText('Valeur du portefeuille')).toBeVisible()
 })
 
 test('bouton de langue : passe en anglais et s’en souvient', async ({ page }) => {
   await setup(page)
-  await page.goto('/')
-  await page.getByRole('button', { name: 'English' }).first().click()
-  await expect(page.getByRole('heading', { name: 'Markets' })).toBeVisible()
+  await page.goto('/markets')
+  await page.getByRole('button', { name: 'English' }).filter({ visible: true }).first().click()
+  await expect(page.getByRole('heading', { name: 'Markets', level: 1 })).toBeVisible()
   await expect(page.getByRole('note')).toContainText('does not constitute investment advice')
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Markets' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Markets', level: 1 })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
@@ -27,7 +28,7 @@ test('mode clair / sombre', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.getByRole('button', { name: 'Sombre' }).first().click()
+  await page.getByRole('button', { name: 'Sombre' }).filter({ visible: true }).first().click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -49,7 +50,7 @@ test('bandeau cookies : refuser masque le bandeau durablement', async ({ page })
 
 test('recherche par nom et par symbole', async ({ page }) => {
   await setup(page)
-  await page.goto('/')
+  await page.goto('/watchlist')
   const search = page.locator('.watchlist').getByRole('combobox')
   await search.fill('nestle')
   await expect(page.getByRole('option').first()).toContainText('Nestlé')
@@ -62,7 +63,7 @@ test('recherche par nom et par symbole', async ({ page }) => {
 
 test('watchlist gratuite : prix, couleurs et limite de 5', async ({ page }) => {
   await setup(page)
-  await page.goto('/')
+  await page.goto('/watchlist')
   const wl = page.locator('.watchlist').first()
   await wl.getByRole('combobox').fill('nestle')
   await page.getByRole('button', { name: 'Ajouter à la watchlist NESN' }).click()
@@ -146,7 +147,7 @@ test('Premium : création d’une alerte', async ({ page }) => {
 test('sans source de prix serveur : affichage via TradingView', async ({ page }) => {
   await setup(page, { premium: true, quotes: false })
   await page.addInitScript(() => localStorage.setItem('tg.guest.watchlist', JSON.stringify(['SIX:NESN'])))
-  await page.goto('/')
+  await page.goto('/watchlist')
   await expect(page.locator('.wl-row .tv-quote script')).toHaveCount(1)
   await page.goto('/portfolio')
   await expect(page.getByRole('heading', { name: 'Mon portefeuille' })).toBeVisible()
@@ -184,7 +185,7 @@ test('PWA : manifeste et service worker', async ({ page, request }) => {
 
 test('aucun défilement horizontal parasite', async ({ page }) => {
   await setup(page, { premium: true })
-  for (const path of ['/', '/s/SIX%3ANESN', '/portfolio', '/alerts', '/pricing', '/account']) {
+  for (const path of ['/', '/markets', '/watchlist', '/s/SIX%3ANESN', '/news', '/calendar', '/portfolio', '/alerts', '/pricing', '/settings']) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -226,7 +227,7 @@ test('le nom du site vient d’un seul endroit', async ({ page, request }) => {
 
 test('mode « tout gratuit » : toutes les fonctions ouvertes, sans page Premium', async ({ page }) => {
   await setup(page, { allFree: true })
-  await page.goto('/')
+  await page.goto('/watchlist')
   await expect(page.getByRole('link', { name: 'Premium' })).toHaveCount(0)
   const wl = page.locator('.watchlist').first()
   for (const q of ['nestle', 'apple', 'roche', 'novartis', 'nvidia', 'tesla', 'sap']) {
