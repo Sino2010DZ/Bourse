@@ -100,6 +100,7 @@ export function Layout() {
           <button className="icon-btn mobile-only" onClick={() => setSearchOpen(true)} aria-label={t('top.search')}><Icon name="search" /></button>
           <NotificationsButton />
           <span className="mobile-only"><LangButton /></span>
+          <span className="mobile-only"><ThemeButton /></span>
           <Link to="/settings" viewTransition className="icon-btn" aria-label={t('top.profile')} title={t('top.profile')}><Icon name="account" /></Link>
         </div>
       </header>
