@@ -13,7 +13,8 @@ export function LensFilter() {
   const { settings } = useGlass()
   const scale = Math.round((settings.refraction / 100) * 14)
   useEffect(() => {
-    const on = scale > 0 && settings.motion > 0 && supportsBackdropUrl()
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)').matches
+    const on = scale > 0 && settings.motion > 0 && !reduced && supportsBackdropUrl()
     document.documentElement.classList.toggle('lg-refract', on)
   }, [scale, settings.motion])
   return (

@@ -140,3 +140,13 @@ test('accueil : portefeuille en CHF et répartition', async ({ page }) => {
   await expect(page.locator('.portfolio-hero .price.huge')).toContainText('1 020', { timeout: 10_000 })
   await expect(page.locator('.legend li')).toHaveCount(2)
 })
+
+test('accessibilité : « Réduire la transparence » rend le verre opaque', async ({ page }) => {
+  await setup(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
+  await page.goto('/')
+  const filter = await page.locator('.sidebar, .topbar').first().evaluate((el) => getComputedStyle(el).backdropFilter)
+  expect(filter).toBe('none')
+})

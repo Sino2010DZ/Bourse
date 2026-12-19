@@ -196,6 +196,15 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
   -webkit-backdrop-filter: url(#lg-lens) blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
   backdrop-filter: url(#lg-lens) blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
 }
+/* Accessibilité macOS / iOS : « Réduire la transparence » et « Augmenter le contraste » */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: rgba(var(--g-tint), .92); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :root[data-theme='dark'] .glass { background: rgba(22, 24, 32, .96); }
+}
+@media (prefers-contrast: more) {
+  :root { --t-contrast: 1 !important; --hairline: rgba(var(--ink), .45); }
+  .glass { background-color: rgba(var(--g-tint), var(--g-alpha-strong)); }
+}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass { background-color: rgba(var(--g-tint), var(--g-alpha-strong)); }
 }
