@@ -171,6 +171,9 @@ export const fr = {
   },
   symbol: {
     periods: { d1: '1J', w1: '1S', m1: '1M', y1: '1A', y5: '5A' },
+    candles: 'Bougies',
+    line: 'Courbe',
+    chartType: 'Type de graphique',
     periodsLabel: 'Période du graphique',
     news: 'Actualités',
     setAlert: 'Créer une alerte',

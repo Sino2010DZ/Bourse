@@ -171,6 +171,9 @@ export const en: Messages = {
   },
   symbol: {
     periods: { d1: '1D', w1: '1W', m1: '1M', y1: '1Y', y5: '5Y' },
+    candles: 'Candles',
+    line: 'Line',
+    chartType: 'Chart type',
     periodsLabel: 'Chart period',
     news: 'News',
     setAlert: 'Create an alert',

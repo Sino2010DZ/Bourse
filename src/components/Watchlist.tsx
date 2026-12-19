@@ -7,6 +7,7 @@ import { useQuotes } from '../lib/useQuotes'
 import { displayTicker, getSymbol, SUGGESTIONS } from '../lib/symbols'
 import { Icon } from './Icon'
 import { useContextMenu } from './ContextMenu'
+import { AnimatedNumber } from './AnimatedNumber'
 import { SymbolSearch } from './SymbolSearch'
 import { TradingViewWidget } from './TradingViewWidget'
 import type { Quote } from '../lib/types'
@@ -25,7 +26,8 @@ export function PriceCell({ symbol, quote }: { symbol: string; quote?: Quote }) 
   if (quote) {
     return (
       <span className="price-cell">
-        <span className="price">{formatMoney(quote.price, getSymbol(symbol)?.currency === 'GBX' ? null : getSymbol(symbol)?.currency)}</span>
+        <AnimatedNumber className="price" value={quote.price}
+          format={(n) => formatMoney(n, getSymbol(symbol)?.currency === 'GBX' ? null : getSymbol(symbol)?.currency)} />
         <Change pct={quote.changePct} />
       </span>
     )

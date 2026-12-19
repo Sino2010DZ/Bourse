@@ -479,6 +479,11 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 .price.huge { font-family: var(--font-display); font-size: clamp(2rem, 1.3rem + 1.6vw, 2.9rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .sym { font-weight: 700; letter-spacing: -0.005em; color: var(--text); }
 .tick-flash { animation: tick-flash .9s ease; }
+/* Éclat bref quand un cours change (vert à la hausse, rouge à la baisse) */
+.flash-up { animation: flash-up .9s ease; border-radius: 6px; }
+.flash-down { animation: flash-down .9s ease; border-radius: 6px; }
+@keyframes flash-up { 0% { background: var(--up-soft); } 100% { background: transparent; } }
+@keyframes flash-down { 0% { background: var(--down-soft); } 100% { background: transparent; } }
 @keyframes tick-flash { 0% { background: var(--flash, transparent); } 100% { background: transparent; } }
 
 /* ==========================================================================

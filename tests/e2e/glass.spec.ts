@@ -162,3 +162,14 @@ test('mode application Mac : fond transparent, sans fond d’écran simulé', as
   await expect(page.locator('html')).toHaveAttribute('data-shell', 'mac')
   await expect(page.getByText('votre vrai fond d’écran est visible')).toBeVisible()
 })
+
+test('page valeur : choix Bougies / Courbe mémorisé', async ({ page }) => {
+  await setup(page)
+  await page.goto('/s/SIX%3ANESN')
+  await expect(page.getByRole('radio', { name: 'Bougies' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('radio', { name: 'Courbe' }).click()
+  const cfg = JSON.parse((await page.locator('.chart script').textContent())!)
+  expect(cfg).toMatchObject({ chartType: 'area', isTransparent: true, symbols: [['Nestlé', 'SIX:NESN|12M']] })
+  await page.reload()
+  await expect(page.getByRole('radio', { name: 'Courbe' })).toHaveAttribute('aria-checked', 'true')
+})
