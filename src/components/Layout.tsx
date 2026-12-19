@@ -101,7 +101,7 @@ export function Layout() {
           <NotificationsButton />
           <span className="mobile-only"><LangButton /></span>
           <span className="mobile-only"><ThemeButton /></span>
-          <Link to="/settings" viewTransition className="icon-btn" aria-label={t('top.profile')} title={t('top.profile')}><Icon name="account" /></Link>
+          <Link to="/settings" viewTransition className="icon-btn desktop-only" aria-label={t('top.profile')} title={t('top.profile')}><Icon name="account" /></Link>
         </div>
       </header>
 

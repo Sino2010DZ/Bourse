@@ -53,6 +53,9 @@ export const en: Messages = {
     seeAll: 'See all',
     mainChart: 'Main chart',
     positions: '{count} positions',
+    statFavorites: 'Favorites',
+    statAlerts: 'Active alerts',
+    statPositions: 'Positions',
     others: 'Others',
   },
   markets: {

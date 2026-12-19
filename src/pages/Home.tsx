@@ -40,7 +40,7 @@ function greetingKey(h: number) {
 export function Home() {
   const { t, lang, intl, formatMoney, formatNumber } = useI18n()
   const { theme } = useTheme()
-  const { positions } = useData()
+  const { positions, watchlist, alerts } = useData()
   const [chart, setChart] = useState<ChartChoice>('SIX:SMI')
   const fx = useFxChf(positions.some((p) => p.currency !== 'CHF'))
   const { quotes } = useQuotes(positions.map((p) => p.symbol))
@@ -81,6 +81,11 @@ export function Home() {
                   <p className="muted small">{fx ? t('home.fxNote', { date: new Date(fx.date).toLocaleDateString(intl) }) : pf.complete ? '' : t('home.fxMissing')}</p>
                 </>
               )}
+              <dl className="mini-stats">
+                <div><dt>{t('home.statPositions')}</dt><dd className="num">{positions.length}</dd></div>
+                <div><dt>{t('home.statFavorites')}</dt><dd className="num">{watchlist.length}</dd></div>
+                <div><dt>{t('home.statAlerts')}</dt><dd className="num">{alerts.filter((a) => a.active).length}</dd></div>
+              </dl>
             </section>
 
             <section className="card glass main-chart rise" style={{ '--i': 2 } as CSSProperties} aria-label={t('home.mainChart')}>

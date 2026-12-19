@@ -53,6 +53,9 @@ export const fr = {
     seeAll: 'Tout voir',
     mainChart: 'Graphique principal',
     positions: '{count} positions',
+    statFavorites: 'Favoris',
+    statAlerts: 'Alertes actives',
+    statPositions: 'Positions',
     others: 'Autres',
   },
   markets: {

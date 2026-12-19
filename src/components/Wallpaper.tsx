@@ -8,7 +8,6 @@ export function Wallpaper() {
   const wp = wallpaper === 'custom' && !customImage ? 'aurora' : wallpaper
   return (
     <div className="wallpaper" data-wp={wp} aria-hidden="true">
-      {wp === 'aurora' && <><span className="blob b1" /><span className="blob b2" /><span className="blob b3" /></>}
       {wp === 'custom' && customImage && <img src={customImage} alt="" />}
       <span className="veil" />
     </div>
