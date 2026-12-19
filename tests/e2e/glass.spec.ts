@@ -173,3 +173,15 @@ test('page valeur : choix Bougies / Courbe mémorisé', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Courbe' })).toHaveAttribute('aria-checked', 'true')
 })
+
+test('clavier : les flèches changent la période du graphique', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'clavier : ordinateur')
+  await setup(page)
+  await page.goto('/s/SIX%3ANESN')
+  await page.getByRole('tab', { name: '1A' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: '5A' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tab', { name: '5A' })).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: '1J' })).toHaveAttribute('aria-selected', 'true')
+})

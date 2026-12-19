@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 
 interface Props<T extends string> {
   options: { value: T; label: string }[]
@@ -27,8 +27,18 @@ export function Segmented<T extends string>({ options, value, onChange, label, r
   }, [value, options.length])
 
   const itemRole = role === 'tablist' ? 'tab' : role === 'radiogroup' ? 'radio' : undefined
+
+  // Flèches gauche/droite : passer au choix précédent/suivant (comme sur macOS).
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const i = options.findIndex((o) => o.value === value)
+    const next = options[(i + (e.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length]
+    onChange(next.value)
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[data-on="true"]')?.focus())
+  }
   return (
-    <div className={`segmented ${pill ? 'has-pill' : ''}`} ref={ref} role={role} aria-label={label}>
+    <div className={`segmented ${pill ? 'has-pill' : ''}`} ref={ref} role={role} aria-label={label} onKeyDown={onKeyDown}>
       {pill && <span className="seg-pill" style={pill} aria-hidden="true" />}
       {options.map((o) => {
         const on = o.value === value
@@ -37,7 +47,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, r
             aria-selected={role === 'tablist' ? on : undefined}
             aria-checked={role === 'radiogroup' ? on : undefined}
             aria-pressed={role === 'group' ? on : undefined}
-            className={on ? 'on' : ''} onClick={() => onChange(o.value)}>
+            tabIndex={on ? 0 : -1} className={on ? 'on' : ''} onClick={() => onChange(o.value)}>
             {o.label}
           </button>
         )
