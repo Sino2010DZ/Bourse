@@ -18,7 +18,7 @@ export const symbolPath = (tv: string) => `/s/${encodeURIComponent(tv)}`
 export function Change({ pct }: { pct: number }) {
   const { formatNumber } = useI18n()
   const cls = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat'
-  return <span className={`change ${cls}`}>{pct > 0 ? '+' : ''}{formatNumber(pct, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %</span>
+  return <span className={`change ${cls}`}>{pct > 0 ? '+' : ''}{formatNumber(pct, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %</span>
 }
 
 export function PriceCell({ symbol, quote }: { symbol: string; quote?: Quote }) {

@@ -119,7 +119,7 @@ export const en: Messages = {
       midnight: 'Deep dark glass.',
     },
     wallpapers: {
-      aurora: 'Aurora',
+      aurora: 'Midnight blue',
       dunes: 'Dunes',
       ocean: 'Ocean',
       graphite: 'Graphite',

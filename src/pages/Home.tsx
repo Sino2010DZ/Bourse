@@ -79,7 +79,7 @@ export function Home() {
                   {pf.live ? (
                     <div className="row">
                       <span className={`change change-pill ${pf.dayChange >= 0 ? 'up' : 'down'}`}>
-                        {pf.dayChange >= 0 ? '+' : ''}{chf(pf.dayChange)} · {pf.dayChangePct >= 0 ? '+' : ''}{formatNumber(pf.dayChangePct, { maximumFractionDigits: 2 })} %
+                        {pf.dayChange >= 0 ? '+' : ''}{chf(pf.dayChange)} · {pf.dayChangePct >= 0 ? '+' : ''}{formatNumber(pf.dayChangePct, { maximumFractionDigits: 2 })} %
                       </span>
                       <span className="muted small">{t('home.today')}</span>
                     </div>
@@ -148,7 +148,7 @@ export function Home() {
                     <li key={s.symbol || 'others'}>
                       <i style={{ background: SLICE_COLORS[i % SLICE_COLORS.length] }} />
                       <span>{s.symbol ? (getSymbol(s.symbol)?.name ?? displayTicker(s.symbol)) : t('home.others')}</span>
-                      <span className="num muted">{formatNumber(s.share * 100, { maximumFractionDigits: 1 })} %</span>
+                      <span className="num muted">{formatNumber(s.share * 100, { maximumFractionDigits: 1 })} %</span>
                     </li>
                   ))}
                 </ul>

@@ -29,7 +29,7 @@ function Bars({ title, shares, name }: { title: string; shares: Share[]; name: (
       </div>
       <ul>
         {shares.map((s, i) => (
-          <li key={s.key}><i style={{ background: SLICE_COLORS[i % SLICE_COLORS.length] }} />{name(s.key)}<span className="num muted">{formatNumber(s.weight * 100, { maximumFractionDigits: 0 })} %</span></li>
+          <li key={s.key}><i style={{ background: SLICE_COLORS[i % SLICE_COLORS.length] }} />{name(s.key)}<span className="num muted">{formatNumber(s.weight * 100, { maximumFractionDigits: 0 })} %</span></li>
         ))}
       </ul>
     </div>

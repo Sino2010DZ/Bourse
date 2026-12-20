@@ -56,7 +56,7 @@ export function ProjectionCard({ portfolioChf }: { portfolioChf: number | null }
               <label htmlFor={`proj-rate-${i}`}><i className="dot-color" style={{ background: COLORS[i] }} /> {labels[i]}</label>
               <input id={`proj-rate-${i}`} type="range" min={0} max={12} step={0.5} value={r} style={{ '--fill': `${(r / 12) * 100}%` } as CSSProperties}
                 onChange={(e) => { const rates = [...s.rates] as Settings['rates']; rates[i] = Number(e.target.value); update({ rates }) }} />
-              <output htmlFor={`proj-rate-${i}`}>{formatNumber(r, { maximumFractionDigits: 1 })} %</output>
+              <output htmlFor={`proj-rate-${i}`}>{formatNumber(r, { maximumFractionDigits: 1 })} %</output>
             </div>
           ))}
         </div>

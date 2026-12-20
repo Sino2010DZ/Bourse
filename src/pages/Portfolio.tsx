@@ -79,7 +79,7 @@ export function Portfolio() {
               <span className="muted small">{t('portfolio.cost')} : {money(tot.cost, tot.currency)}</span>
               {tot.pnl !== null && (
                 <span className={`change ${tot.pnl >= 0 ? 'up' : 'down'}`} data-testid={`pnl-${tot.currency}`}>
-                  {tot.pnl >= 0 ? '+' : ''}{money(tot.pnl, tot.currency)} ({formatNumber(tot.pnlPct ?? 0, { maximumFractionDigits: 2 })} %)
+                  {tot.pnl >= 0 ? '+' : ''}{money(tot.pnl, tot.currency)} ({formatNumber(tot.pnlPct ?? 0, { maximumFractionDigits: 2 })} %)
                 </span>
               )}
             </div>

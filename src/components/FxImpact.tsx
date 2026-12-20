@@ -29,7 +29,7 @@ export function FxImpact({ positions, fx }: { positions: Position[]; fx: FxRates
             <div className="fx-total">
               <span className="muted small">{t('fxImpact.total')}</span>
               <span className={`price big ${r.total >= 0 ? 'up' : 'down'}`} data-testid="fx-total">{signed(r.total)}</span>
-              <span className={`change change-pill ${r.total >= 0 ? 'up' : 'down'}`}>{r.pct >= 0 ? '+' : ''}{formatNumber(r.pct, { maximumFractionDigits: 1 })} %</span>
+              <span className={`change change-pill ${r.total >= 0 ? 'up' : 'down'}`}>{r.pct >= 0 ? '+' : ''}{formatNumber(r.pct, { maximumFractionDigits: 1 })} %</span>
               <p className="small">{t(r.total >= 0 ? 'fxImpact.gain' : 'fxImpact.loss', { amount: chf(Math.abs(r.total)) })}</p>
             </div>
           )}

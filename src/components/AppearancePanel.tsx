@@ -57,7 +57,7 @@ export function AppearancePanel() {
         <div className="preset-grid">
           {PRESET_ORDER.map((id) => (
             <button key={id} type="button" className="preset" aria-pressed={preset === id} onClick={() => applyPreset(id)}>
-              <span className="preset-swatch" style={id === 'midnight' ? { background: 'linear-gradient(135deg,#1b2a6b,#3b1d6e 55%,#0b4f48)' } : undefined}>
+              <span className="preset-swatch" style={id === 'midnight' ? { background: 'linear-gradient(165deg,#1b2a6b,#070d1f)' } : undefined}>
                 <span style={swatchStyle(id)} />
               </span>
               <strong>{t(`appearance.presetNames.${id}` as MessageKey)}</strong>

@@ -103,18 +103,16 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 .wallpaper .veil { position: absolute; inset: 0; }
 .wallpaper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-/* Aurore : de grandes lueurs colorées, dessinées en dégradés (aucun flou à calculer,
-   aucun mouvement permanent : le verre n'a pas à être recalculé au repos). */
+/* Fond par défaut « Bleu nuit » : un dégradé bleu sobre, sans autre couleur,
+   dessiné en dégradés (aucun flou à calculer, aucun mouvement permanent). */
 .wallpaper[data-wp='aurora'] { --wp-base:
-  radial-gradient(55vmax 55vmax at 8% 0%, rgba(122, 162, 255, .95), transparent 62%),
-  radial-gradient(48vmax 48vmax at 100% 38%, rgba(197, 155, 255, .9), transparent 62%),
-  radial-gradient(44vmax 44vmax at 38% 105%, rgba(111, 227, 198, .75), transparent 62%),
-  linear-gradient(160deg, #cdd9f2 0%, #e9e3f6 45%, #d6efe9 100%); }
+  radial-gradient(70vmax 60vmax at 15% 0%, rgba(150, 190, 255, .85), transparent 60%),
+  radial-gradient(60vmax 50vmax at 100% 100%, rgba(120, 160, 235, .55), transparent 60%),
+  linear-gradient(165deg, #dbe6f7 0%, #c6d6ef 50%, #b4c7e6 100%); }
 :root[data-theme='dark'] .wallpaper[data-wp='aurora'] { --wp-base:
-  radial-gradient(55vmax 55vmax at 8% 0%, rgba(36, 80, 255, .8), transparent 62%),
-  radial-gradient(48vmax 48vmax at 100% 38%, rgba(123, 44, 255, .62), transparent 62%),
-  radial-gradient(44vmax 44vmax at 38% 105%, rgba(0, 168, 143, .5), transparent 62%),
-  linear-gradient(160deg, #0a1022 0%, #120d26 50%, #06161a 100%); }
+  radial-gradient(70vmax 60vmax at 15% 0%, rgba(40, 90, 200, .55), transparent 60%),
+  radial-gradient(60vmax 50vmax at 100% 100%, rgba(20, 60, 150, .45), transparent 60%),
+  linear-gradient(165deg, #0b1530 0%, #070d1f 55%, #050913 100%); }
 
 .wallpaper[data-wp='dunes'] { --wp-base:
   radial-gradient(130% 70% at 15% 105%, #f0a35e 0%, transparent 55%),
@@ -661,7 +659,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 .preset:hover { transform: translateY(-2px); }
 .preset:active { transform: scale(.97); }
 .preset[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--blue), 0 8px 22px -10px rgba(0, 122, 255, .6); }
-.preset-swatch { height: 64px; border-radius: 12px; position: relative; overflow: hidden; background: linear-gradient(135deg, #7aa2ff, #c59bff 55%, #6fe3c6); }
+.preset-swatch { height: 64px; border-radius: 12px; position: relative; overflow: hidden; background: linear-gradient(160deg, #8fb4ff, #3d6fd8 60%, #1b3f99); }
 .preset-swatch span { position: absolute; inset: 12px 18px; border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 .5px rgba(255, 255, 255, .6); }
 .preset strong { font-size: .84rem; }
 .preset small { color: var(--muted); font-size: .74rem; line-height: 1.3; }
@@ -670,7 +668,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 .wp-thumb:active { transform: scale(.95); }
 .wp-thumb[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--blue); }
 .wp-thumb span { position: absolute; left: 8px; bottom: 6px; font-size: .7rem; font-weight: 650; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
-.wp-thumb[data-wp='aurora'] { background: linear-gradient(135deg, #2450ff, #7b2cff 55%, #00a88f); }
+.wp-thumb[data-wp='aurora'] { background: linear-gradient(165deg, #2a5ac8, #0b1530 70%); }
 .wp-thumb[data-wp='dunes'] { background: linear-gradient(170deg, #f6d9c5, #e3708a 70%, #f0a35e); }
 .wp-thumb[data-wp='ocean'] { background: linear-gradient(170deg, #8fd3ff, #3d6fc4); }
 .wp-thumb[data-wp='graphite'] { background: linear-gradient(160deg, #e7e9ee, #3a3f4c); }
