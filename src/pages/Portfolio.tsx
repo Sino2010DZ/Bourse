@@ -16,6 +16,8 @@ import { portfolioChf } from '../lib/allocation'
 import { AnimatedNumber } from '../components/AnimatedNumber'
 import { PortfolioXray } from '../components/PortfolioXray'
 import { FxImpact } from '../components/FxImpact'
+import { useThesisGuard } from '../components/ThesisGuard'
+import { ProjectionCard } from '../components/ProjectionCard'
 
 const CURRENCIES = ['CHF', 'EUR', 'USD', 'GBP', 'GBX']
 
@@ -32,6 +34,7 @@ export function Portfolio() {
   const [date, setDate] = useState('')
   const [error, setError] = useState<string | null>(null)
   const { enabled, quotes } = useQuotes(positions.map((p) => p.symbol))
+  const guard = useThesisGuard()
   const multiCurrency = new Set(positions.map((p) => p.currency)).size > 1
   const fx = useFxChf(positions.some((p) => p.currency !== 'CHF'))
   const chfTotal = useMemo(() => portfolioChf(positions, quotes, fx), [positions, quotes, fx])
@@ -112,7 +115,7 @@ export function Portfolio() {
                     <td>{money(r.value, r.position.currency)}</td>
                     <td>{r.pnl === null ? '—' : <><span className={r.pnl >= 0 ? 'up' : 'down'}>{money(r.pnl, r.position.currency)}</span> <Change pct={r.pnlPct ?? 0} /></>}</td>
                     <td><button className="icon-btn" aria-label={t('common.delete')}
-                      onClick={() => confirm(t('portfolio.deleteConfirm')) && void removePosition(r.position.id)}><Icon name="trash" size={18} /></button></td>
+                      onClick={async () => { if (await guard(r.position.symbol, 'position')) await removePosition(r.position.id) }}><Icon name="trash" size={18} /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -148,6 +151,8 @@ export function Portfolio() {
           <button className="btn btn-primary" type="submit"><Icon name="plus" size={18} /> {t('portfolio.add')}</button>
         </form>
       </section>
+
+      <ProjectionCard portfolioChf={chfTotal.complete && positions.length ? chfTotal.value : null} />
     </div>
   )
 }

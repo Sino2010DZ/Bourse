@@ -13,6 +13,8 @@ import { Segmented } from '../components/Segmented'
 import { AnimatedNumber } from '../components/AnimatedNumber'
 import { readJson, writeJson } from '../lib/storage'
 import { LAST_SYMBOL_KEY } from './Charts'
+import { ThesisCard } from '../components/ThesisCard'
+import { useThesisGuard } from '../components/ThesisGuard'
 
 // Périodes du graphique : intervalle des bougies + plage affichée.
 export const PERIODS = {
@@ -36,6 +38,7 @@ export function SymbolPage() {
   const setMode = (m: 'candles' | 'line') => { setModeState(m); writeJson('tg.chartMode', m) }
   const [msg, setMsg] = useState<string | null>(null)
   const { quotes } = useQuotes(info ? [tv] : [])
+  const guard = useThesisGuard()
   const q = quotes[tv]
 
   useEffect(() => { if (info) writeJson(LAST_SYMBOL_KEY, tv) }, [tv, info])
@@ -44,7 +47,7 @@ export function SymbolPage() {
 
   const inList = watchlist.includes(tv)
   const toggle = async () => {
-    if (inList) return removeWatch(tv)
+    if (inList) { if (await guard(tv, 'watch')) await removeWatch(tv); return }
     const r = await addWatch(tv)
     setMsg(r === 'limit' ? t('watchlist.limitReached', { limit: watchLimit }) : null)
   }
@@ -133,6 +136,7 @@ export function SymbolPage() {
                 config={{ feedMode: 'symbol', symbol: tv, isTransparent: true, displayMode: 'regular', width: '100%', height: '100%', colorTheme: theme, locale: lang }} />
             </section>
           </div>
+          <ThesisCard symbol={tv} />
           <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_SYMBOL} />
         </div>
       </div>

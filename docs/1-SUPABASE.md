@@ -17,6 +17,7 @@ L’offre gratuite suffit pour commencer.
 1. Dans le menu de gauche : **SQL Editor** → **New query**.
 2. Ouvrez le fichier `supabase/migrations/001_init.sql` de ce projet, copiez **tout** le texte et collez-le.
 3. Cliquez **Run**. Le message « Success. No rows returned » doit s’afficher : c’est bon.
+4. Recommencez avec le fichier `supabase/migrations/002_notes.sql` (journal de thèse).
 
 ## C. Récupérer les deux adresses dont Netlify aura besoin
 

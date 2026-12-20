@@ -829,3 +829,51 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 .fx-lines li + li { border-top: .5px solid rgba(var(--ink), .08); }
 .portfolio-insights { display: grid; gap: var(--gap); grid-template-columns: 1fr; }
 @media (min-width: 1280px) { .portfolio-insights { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; } }
+
+/* Journal de thèse et pare-feu émotionnel */
+textarea {
+  width: 100%; min-height: 96px; padding: 12px 14px; border-radius: 13px; border: 0; resize: vertical; line-height: 1.5;
+  background: rgba(var(--ink), .05); box-shadow: inset 0 0 0 .5px var(--hairline), inset 0 1px 2px rgba(var(--shadow-rgb), .08);
+  color: var(--text); font-size: .95rem; font-family: var(--font);
+}
+textarea:focus { outline: none; box-shadow: inset 0 0 0 .5px var(--hairline), 0 0 0 4px var(--blue-soft); }
+textarea::placeholder { color: var(--muted); }
+.guard {
+  position: fixed; z-index: 95; left: 50%; top: 50%; width: min(480px, calc(100vw - 24px)); padding: 24px;
+  transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 16px;
+  animation: guard-in calc(var(--spring-ms) * var(--motion) + 1ms) var(--spring) both;
+}
+@keyframes guard-in { from { opacity: 0; transform: translate(-50%, -46%) scale(.94); } }
+.guard-head { display: flex; gap: 14px; align-items: center; }
+.guard-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--blue); background: var(--blue-soft); flex: none; }
+.guard-quote { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(--hover); box-shadow: inset 3px 0 0 var(--blue); font-size: 1rem; line-height: 1.5; font-style: italic; }
+.guard-questions { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
+.guard-actions { justify-content: flex-end; }
+.guard-actions .btn:disabled { font-variant-numeric: tabular-nums; }
+.review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.review-list a { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 8px; border-radius: 12px; color: inherit; text-decoration: none !important; }
+.review-list a:hover { background: var(--hover); }
+.review-list p { margin: 2px 0 0; font-size: .8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Briefing vocal */
+.hero-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.briefing-btn.speaking { color: #fff; background: var(--blue); }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.eq i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: eq .9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s; }
+.eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+/* Projection d'épargne */
+.projection { container-type: inline-size; }
+.projection-grid { display: grid; gap: 22px; grid-template-columns: 1fr; }
+@container (min-width: 820px) { .projection-grid { grid-template-columns: minmax(300px, 1fr) 1.4fr; align-items: start; } }
+.projection-chart svg { width: 100%; height: 240px; display: block; overflow: visible; }
+.proj-grid { stroke: rgba(var(--ink), .08); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.proj-paid { fill: rgba(var(--ink), .06); }
+.proj-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: d calc(500ms * var(--motion) + 1ms) var(--spring-soft); }
+.proj-results { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.proj-results li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--hover); box-shadow: inset 0 0 0 .5px var(--hairline); }
+.proj-results strong { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: -0.01em; }
+.dot-color { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.form .slider-row label, .settings .slider-row label { flex-direction: row; align-items: center; gap: 6px; }

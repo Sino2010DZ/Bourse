@@ -1,5 +1,7 @@
 // Petites icônes en SVG (aucune dépendance externe).
 const PATHS = {
+  speaker: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11',
+  stop: 'M7 7h10v10H7z',
   home: 'M3.5 11L12 3.5l8.5 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20',
   chart: 'M4 4v16h16M8 15l3.5-4.5 3 2.5L20 6.5',
   news: 'M4 5.5h12.5v13a1.5 1.5 0 01-1.5 1.5H6A2 2 0 014 18zM16.5 9H20v9a2 2 0 01-2 2M7.5 9h5.5M7.5 12.5h5.5M7.5 16h3',

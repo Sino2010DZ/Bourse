@@ -11,6 +11,8 @@ import { Donut, SLICE_COLORS } from '../components/Donut'
 import { AdSlot } from '../components/AdSlot'
 import { Icon } from '../components/Icon'
 import { WorldClock } from '../components/WorldClock'
+import { ReviewsCard } from '../components/ReviewsCard'
+import { BriefingButton } from '../components/BriefingButton'
 import { useQuotes } from '../lib/useQuotes'
 import { useFxChf } from '../lib/fx'
 import { allocation, portfolioChf } from '../lib/allocation'
@@ -54,7 +56,10 @@ export function Home() {
     <div className="page">
       <div className="hero rise">
         <h1>{t(greetingKey(now.getHours()) as 'home.morning')}</h1>
-        <p className="muted">{now.toLocaleDateString(intl, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <div className="hero-row">
+          <p className="muted">{now.toLocaleDateString(intl, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <BriefingButton />
+        </div>
       </div>
 
       <div className="dash">
@@ -131,6 +136,7 @@ export function Home() {
           <div className="rise" style={{ '--i': 2 } as CSSProperties}>
             <Watchlist compact limit={6} title={t('home.favorites')} />
           </div>
+          <ReviewsCard />
 
           <section className="card glass rise" style={{ '--i': 3 } as CSSProperties} aria-labelledby="alloc-title">
             <div className="card-head"><h2 id="alloc-title">{t('home.allocation')}</h2><Link to="/portfolio" viewTransition>{t('home.seeAll')}</Link></div>
