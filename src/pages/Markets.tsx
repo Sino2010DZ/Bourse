@@ -5,6 +5,7 @@ import { Segmented } from '../components/Segmented'
 import { TradingViewWidget } from '../components/TradingViewWidget'
 import { CATALOG, displayTicker, WIDGET_RESTRICTED, type Market } from '../lib/symbols'
 import { INDICES } from './Home'
+import { WorldClock } from '../components/WorldClock'
 
 type Region = 'indices' | Market
 
@@ -31,6 +32,7 @@ export function Markets() {
         <h1>{t('markets.title')}</h1>
         <p className="muted">{t('markets.subtitle')}</p>
       </div>
+      <WorldClock />
       <Segmented label={t('markets.title')} value={region} onChange={setRegion} options={regions} />
       <section className="card glass">
         <div className="card-head"><h2>{t('markets.quotes')}</h2></div>

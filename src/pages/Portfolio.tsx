@@ -14,6 +14,8 @@ import { displayTicker, getSymbol } from '../lib/symbols'
 import { useFxChf } from '../lib/fx'
 import { portfolioChf } from '../lib/allocation'
 import { AnimatedNumber } from '../components/AnimatedNumber'
+import { PortfolioXray } from '../components/PortfolioXray'
+import { FxImpact } from '../components/FxImpact'
 
 const CURRENCIES = ['CHF', 'EUR', 'USD', 'GBP', 'GBX']
 
@@ -31,7 +33,7 @@ export function Portfolio() {
   const [error, setError] = useState<string | null>(null)
   const { enabled, quotes } = useQuotes(positions.map((p) => p.symbol))
   const multiCurrency = new Set(positions.map((p) => p.currency)).size > 1
-  const fx = useFxChf(multiCurrency)
+  const fx = useFxChf(positions.some((p) => p.currency !== 'CHF'))
   const chfTotal = useMemo(() => portfolioChf(positions, quotes, fx), [positions, quotes, fx])
 
   if (!PLAN_LIMITS[plan].portfolio) {
@@ -80,6 +82,13 @@ export function Portfolio() {
             </div>
           ))}
         </section>
+      )}
+
+      {positions.length > 0 && (
+        <div className="portfolio-insights">
+          <PortfolioXray positions={positions} quotes={quotes} fx={fx} />
+          <FxImpact positions={positions} fx={fx} />
+        </div>
       )}
 
       <section className="card glass">

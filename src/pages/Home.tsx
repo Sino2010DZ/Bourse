@@ -10,6 +10,7 @@ import { AnimatedNumber } from '../components/AnimatedNumber'
 import { Donut, SLICE_COLORS } from '../components/Donut'
 import { AdSlot } from '../components/AdSlot'
 import { Icon } from '../components/Icon'
+import { WorldClock } from '../components/WorldClock'
 import { useQuotes } from '../lib/useQuotes'
 import { useFxChf } from '../lib/fx'
 import { allocation, portfolioChf } from '../lib/allocation'
@@ -148,6 +149,7 @@ export function Home() {
               </div>
             )}
           </section>
+          <div className="rise" style={{ '--i': 4 } as CSSProperties}><WorldClock compact /></div>
           <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_HOME} />
         </div>
       </div>
