@@ -37,6 +37,8 @@ describe('base de données', () => {
     await db.exec(readFileSync('supabase/migrations/001_init.sql', 'utf8'))
     // Le script doit pouvoir être relancé sans erreur.
     await db.exec(readFileSync('supabase/migrations/001_init.sql', 'utf8'))
+    await db.exec(readFileSync('supabase/migrations/002_notes.sql', 'utf8'))
+    await db.exec(readFileSync('supabase/migrations/002_notes.sql', 'utf8'))
     await db.exec(GRANTS)
     await db.exec(`insert into auth.users (id, raw_user_meta_data) values ('${A}', '{"locale":"en"}'), ('${B}', '{}')`)
   })
@@ -112,9 +114,18 @@ describe('base de données', () => {
     await expect(as(A, `insert into quote_cache (symbol, price, quote_time) values ('X:Y', 1, now())`)).rejects.toThrow()
   })
 
+  it('journal de thèse : une note par valeur, privée', async () => {
+    await as(A, `insert into investment_notes (symbol, thesis, target) values ('SIX:NESN', 'Dividende solide', 95)`)
+    await expect(as(A, `insert into investment_notes (symbol, thesis) values ('SIX:NESN', 'doublon')`)).rejects.toThrow()
+    await as(A, `insert into investment_notes (symbol, thesis) values ('SIX:NESN', 'Mise à jour') on conflict (user_id, symbol) do update set thesis = excluded.thesis`)
+    expect((await as(A, `select thesis from investment_notes`)).rows).toEqual([{ thesis: 'Mise à jour' }])
+    expect((await as(B, `select * from investment_notes`)).rows).toHaveLength(0)
+    await expect(as(A, `insert into investment_notes (symbol, target) values ('SIX:ROG', -3)`)).rejects.toThrow()
+  })
+
   it('supprimer le compte efface toutes les données', async () => {
     await db.query(`delete from auth.users where id = $1`, [A])
-    for (const t of ['profiles', 'watchlist_items', 'positions', 'price_alerts']) {
+    for (const t of ['profiles', 'watchlist_items', 'positions', 'price_alerts', 'investment_notes']) {
       const col = t === 'profiles' ? 'id' : 'user_id'
       const { rows } = await db.query<{ n: number }>(`select count(*)::int as n from ${t} where ${col} = $1`, [A])
       expect(rows[0].n, t).toBe(0)

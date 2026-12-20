@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider } from './context/AuthContext'
 import { DataProvider } from './context/DataContext'
 import { ContextMenuProvider } from './components/ContextMenu'
+import { ThesisGuardProvider } from './components/ThesisGuard'
 import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
 import { SymbolPage } from './pages/SymbolPage'
@@ -66,9 +67,11 @@ export default function App() {
         <ThemeProvider>
           <AuthProvider>
             <DataProvider>
-              <ContextMenuProvider>
-                <RouterProvider router={router} />
-              </ContextMenuProvider>
+              <ThesisGuardProvider>
+                <ContextMenuProvider>
+                  <RouterProvider router={router} />
+                </ContextMenuProvider>
+              </ThesisGuardProvider>
             </DataProvider>
           </AuthProvider>
         </ThemeProvider>

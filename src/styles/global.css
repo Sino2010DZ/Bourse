@@ -103,18 +103,16 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 .wallpaper .veil { position: absolute; inset: 0; }
 .wallpaper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-/* Aurore : de grandes lueurs colorées, dessinées en dégradés (aucun flou à calculer,
-   aucun mouvement permanent : le verre n'a pas à être recalculé au repos). */
+/* Fond par défaut « Bleu nuit » : un dégradé bleu sobre, sans autre couleur,
+   dessiné en dégradés (aucun flou à calculer, aucun mouvement permanent). */
 .wallpaper[data-wp='aurora'] { --wp-base:
-  radial-gradient(55vmax 55vmax at 8% 0%, rgba(122, 162, 255, .95), transparent 62%),
-  radial-gradient(48vmax 48vmax at 100% 38%, rgba(197, 155, 255, .9), transparent 62%),
-  radial-gradient(44vmax 44vmax at 38% 105%, rgba(111, 227, 198, .75), transparent 62%),
-  linear-gradient(160deg, #cdd9f2 0%, #e9e3f6 45%, #d6efe9 100%); }
+  radial-gradient(70vmax 60vmax at 15% 0%, rgba(150, 190, 255, .85), transparent 60%),
+  radial-gradient(60vmax 50vmax at 100% 100%, rgba(120, 160, 235, .55), transparent 60%),
+  linear-gradient(165deg, #dbe6f7 0%, #c6d6ef 50%, #b4c7e6 100%); }
 :root[data-theme='dark'] .wallpaper[data-wp='aurora'] { --wp-base:
-  radial-gradient(55vmax 55vmax at 8% 0%, rgba(36, 80, 255, .8), transparent 62%),
-  radial-gradient(48vmax 48vmax at 100% 38%, rgba(123, 44, 255, .62), transparent 62%),
-  radial-gradient(44vmax 44vmax at 38% 105%, rgba(0, 168, 143, .5), transparent 62%),
-  linear-gradient(160deg, #0a1022 0%, #120d26 50%, #06161a 100%); }
+  radial-gradient(70vmax 60vmax at 15% 0%, rgba(40, 90, 200, .55), transparent 60%),
+  radial-gradient(60vmax 50vmax at 100% 100%, rgba(20, 60, 150, .45), transparent 60%),
+  linear-gradient(165deg, #0b1530 0%, #070d1f 55%, #050913 100%); }
 
 .wallpaper[data-wp='dunes'] { --wp-base:
   radial-gradient(130% 70% at 15% 105%, #f0a35e 0%, transparent 55%),
@@ -661,7 +659,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 .preset:hover { transform: translateY(-2px); }
 .preset:active { transform: scale(.97); }
 .preset[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--blue), 0 8px 22px -10px rgba(0, 122, 255, .6); }
-.preset-swatch { height: 64px; border-radius: 12px; position: relative; overflow: hidden; background: linear-gradient(135deg, #7aa2ff, #c59bff 55%, #6fe3c6); }
+.preset-swatch { height: 64px; border-radius: 12px; position: relative; overflow: hidden; background: linear-gradient(160deg, #8fb4ff, #3d6fd8 60%, #1b3f99); }
 .preset-swatch span { position: absolute; inset: 12px 18px; border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 .5px rgba(255, 255, 255, .6); }
 .preset strong { font-size: .84rem; }
 .preset small { color: var(--muted); font-size: .74rem; line-height: 1.3; }
@@ -670,7 +668,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 .wp-thumb:active { transform: scale(.95); }
 .wp-thumb[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--blue); }
 .wp-thumb span { position: absolute; left: 8px; bottom: 6px; font-size: .7rem; font-weight: 650; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
-.wp-thumb[data-wp='aurora'] { background: linear-gradient(135deg, #2450ff, #7b2cff 55%, #00a88f); }
+.wp-thumb[data-wp='aurora'] { background: linear-gradient(165deg, #2a5ac8, #0b1530 70%); }
 .wp-thumb[data-wp='dunes'] { background: linear-gradient(170deg, #f6d9c5, #e3708a 70%, #f0a35e); }
 .wp-thumb[data-wp='ocean'] { background: linear-gradient(170deg, #8fd3ff, #3d6fc4); }
 .wp-thumb[data-wp='graphite'] { background: linear-gradient(160deg, #e7e9ee, #3a3f4c); }
@@ -772,3 +770,108 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   .allocation { grid-template-columns: 1fr; justify-items: center; }
   .card { padding: 16px; }
 }
+
+/* ==========================================================================
+   Horloge mondiale des bourses
+   ========================================================================== */
+.clock-body { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; justify-items: center; }
+.clock-dial { width: min(100%, 280px); height: auto; overflow: visible; }
+.clock-track { fill: none; stroke: rgba(var(--ink), .07); stroke-width: 7; }
+.clock-arc { fill: none; stroke: rgba(var(--ink), .22); stroke-width: 7; stroke-linecap: round; }
+.clock-arc.open { stroke: var(--up); filter: drop-shadow(0 0 6px var(--up-soft)); }
+.clock-tick { stroke: rgba(var(--ink), .3); stroke-width: 1.5; stroke-linecap: round; }
+.clock-hour { font-size: 10px; font-weight: 600; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.clock-hand { stroke: var(--blue); stroke-width: 2; stroke-linecap: round; }
+.clock-hand-dot { fill: var(--blue); }
+.clock-now { font-family: var(--font-display); font-size: 15px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
+.clock-legend { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.clock-legend li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 12px; }
+.clock-legend li.open { background: var(--up-soft); }
+.clock-ring-index { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .68rem; font-weight: 700; color: var(--muted); box-shadow: inset 0 0 0 1px rgba(var(--ink), .15); }
+.clock-city { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.clock-city small { font-size: .72rem; }
+@media (min-width: 720px) { .world-clock:not(.compact) .clock-body { grid-template-columns: 280px 1fr; } }
+
+/* ==========================================================================
+   Radiographie du portefeuille
+   ========================================================================== */
+.xray { container-type: inline-size; }
+.xray-grid { display: grid; gap: 22px; grid-template-columns: 1fr; }
+@container (min-width: 560px) { .xray-grid { grid-template-columns: 190px 1fr 1fr; } .xray-findings { grid-column: 1 / -1; } .xray-findings ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+@container (min-width: 1100px) { .xray-grid { grid-template-columns: 200px 1fr 1fr 1.4fr; } .xray-findings { grid-column: auto; } .xray-findings ul { display: flex; } }
+.xray-summary { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.xray-gauge { width: 170px; }
+.xray-track, .xray-value { fill: none; stroke-width: 11; stroke-linecap: round; }
+.xray-track { stroke: rgba(var(--ink), .08); }
+.xray-value { transition: stroke-dasharray calc(1000ms * var(--motion) + 1ms) var(--spring-soft); }
+.xray-score { font-family: var(--font-display); font-size: 28px; font-weight: 750; fill: var(--text); letter-spacing: -0.03em; }
+.xray-band { font-size: 1rem; }
+.xray-band.concentrated { color: var(--down); }
+.xray-band.moderate { color: var(--warn); }
+.xray-band.diversified { color: var(--up); }
+.xray-bars, .xray-findings { display: flex; flex-direction: column; gap: 10px; }
+.xray-stack { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: rgba(var(--ink), .08); gap: 2px; }
+.xray-stack span { height: 100%; transition: width calc(800ms * var(--motion) + 1ms) var(--spring-soft); }
+.xray-bars ul, .xray-findings ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: .86rem; }
+.xray-bars li { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; }
+.xray-bars i { width: 10px; height: 10px; border-radius: 3px; }
+.xray-findings li { padding: 9px 12px; border-radius: 12px; background: var(--hover); box-shadow: inset 0 0 0 .5px var(--hairline); line-height: 1.4; }
+.xray-findings li[data-kind='balanced'] { background: var(--up-soft); }
+
+/* Effet du franc suisse */
+.fx-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 14px; }
+.fx-total .muted { width: 100%; }
+.fx-total p { width: 100%; }
+.fx-lines { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; }
+.fx-lines li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; padding: 10px 4px; }
+.fx-lines li + li { border-top: .5px solid rgba(var(--ink), .08); }
+.portfolio-insights { display: grid; gap: var(--gap); grid-template-columns: 1fr; }
+@media (min-width: 1280px) { .portfolio-insights { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; } }
+
+/* Journal de thèse et pare-feu émotionnel */
+textarea {
+  width: 100%; min-height: 96px; padding: 12px 14px; border-radius: 13px; border: 0; resize: vertical; line-height: 1.5;
+  background: rgba(var(--ink), .05); box-shadow: inset 0 0 0 .5px var(--hairline), inset 0 1px 2px rgba(var(--shadow-rgb), .08);
+  color: var(--text); font-size: .95rem; font-family: var(--font);
+}
+textarea:focus { outline: none; box-shadow: inset 0 0 0 .5px var(--hairline), 0 0 0 4px var(--blue-soft); }
+textarea::placeholder { color: var(--muted); }
+.guard {
+  position: fixed; z-index: 95; left: 50%; top: 50%; width: min(480px, calc(100vw - 24px)); padding: 24px;
+  transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 16px;
+  animation: guard-in calc(var(--spring-ms) * var(--motion) + 1ms) var(--spring) both;
+}
+@keyframes guard-in { from { opacity: 0; transform: translate(-50%, -46%) scale(.94); } }
+.guard-head { display: flex; gap: 14px; align-items: center; }
+.guard-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--blue); background: var(--blue-soft); flex: none; }
+.guard-quote { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: var(--hover); box-shadow: inset 3px 0 0 var(--blue); font-size: 1rem; line-height: 1.5; font-style: italic; }
+.guard-questions { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
+.guard-actions { justify-content: flex-end; }
+.guard-actions .btn:disabled { font-variant-numeric: tabular-nums; }
+.review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.review-list a { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 8px; border-radius: 12px; color: inherit; text-decoration: none !important; }
+.review-list a:hover { background: var(--hover); }
+.review-list p { margin: 2px 0 0; font-size: .8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Briefing vocal */
+.hero-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.briefing-btn.speaking { color: #fff; background: var(--blue); }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.eq i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: eq .9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s; }
+.eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+/* Projection d'épargne */
+.projection { container-type: inline-size; }
+.projection-grid { display: grid; gap: 22px; grid-template-columns: 1fr; }
+@container (min-width: 820px) { .projection-grid { grid-template-columns: minmax(300px, 1fr) 1.4fr; align-items: start; } }
+.projection-chart svg { width: 100%; height: 240px; display: block; overflow: visible; }
+.proj-grid { stroke: rgba(var(--ink), .08); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.proj-paid { fill: rgba(var(--ink), .06); }
+.proj-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: d calc(500ms * var(--motion) + 1ms) var(--spring-soft); }
+.proj-results { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.proj-results li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--hover); box-shadow: inset 0 0 0 .5px var(--hairline); }
+.proj-results strong { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: -0.01em; }
+.dot-color { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.form .slider-row label, .settings .slider-row label { flex-direction: row; align-items: center; gap: 6px; }

@@ -32,6 +32,8 @@ alertes), sans publicité ni page Premium. Le code du Premium payant est gardé 
 | Pages Marchés, Actualités, Calendrier économique, menus contextuels | ✅ |
 | Animations « ressort », transitions entre pages, accessibilité macOS respectée | ✅ |
 | Application Mac native : vrai fond d’écran à travers le verre | ✅ codée, à compiler sur Mac |
+| **Inédit** : horloge mondiale des bourses, radiographie du portefeuille, effet du franc suisse | ✅ |
+| **Inédit** : journal de thèse, pare-feu émotionnel, briefing vocal, projection d’épargne | ✅ |
 | Mode clair / sombre | ✅ |
 | App installable (PWA), iPhone compris | ✅ |
 | Message d’avertissement, CGU, confidentialité, bandeau cookies | ✅ |
@@ -55,6 +57,7 @@ affichés par TradingView, mais les totaux et les alertes attendent.
 7. [Mail prêt à envoyer à EODHD (licence des données)](docs/MAIL-EODHD.md)
 8. [Application Mac : votre vrai fond d’écran à travers le verre](docs/6-APP-MAC.md)
 9. [Le design Liquid Glass et le panneau Apparence](docs/7-LIQUID-GLASS.md)
+10. [Les fonctionnalités inédites](docs/8-FONCTIONNALITES-INEDITES.md)
 
 ## Pour les développeurs
 

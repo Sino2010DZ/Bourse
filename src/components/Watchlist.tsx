@@ -8,6 +8,7 @@ import { displayTicker, getSymbol, SUGGESTIONS } from '../lib/symbols'
 import { Icon } from './Icon'
 import { useContextMenu } from './ContextMenu'
 import { AnimatedNumber } from './AnimatedNumber'
+import { useThesisGuard } from './ThesisGuard'
 import { SymbolSearch } from './SymbolSearch'
 import { TradingViewWidget } from './TradingViewWidget'
 import type { Quote } from '../lib/types'
@@ -17,7 +18,7 @@ export const symbolPath = (tv: string) => `/s/${encodeURIComponent(tv)}`
 export function Change({ pct }: { pct: number }) {
   const { formatNumber } = useI18n()
   const cls = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat'
-  return <span className={`change ${cls}`}>{pct > 0 ? '+' : ''}{formatNumber(pct, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %</span>
+  return <span className={`change ${cls}`}>{pct > 0 ? '+' : ''}{formatNumber(pct, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %</span>
 }
 
 export function PriceCell({ symbol, quote }: { symbol: string; quote?: Quote }) {
@@ -43,6 +44,8 @@ export function Watchlist({ compact = false, current, limit, title }: { compact?
   const { t, intl } = useI18n()
   const titleId = useId()
   const openMenu = useContextMenu()
+  const guard = useThesisGuard()
+  const remove = async (tv: string) => { if (await guard(tv, 'watch')) await removeWatch(tv) }
   const { watchlist, watchLimit, addWatch, removeWatch, loading } = useData()
   const { quotes, updatedAt } = useQuotes(watchlist)
   const [message, setMessage] = useState<string | null>(null)
@@ -59,7 +62,7 @@ export function Watchlist({ compact = false, current, limit, title }: { compact?
     { label: t('ctx.open'), icon: 'chart' as const, onSelect: () => navigate(symbolPath(tv), { viewTransition: true }) },
     { label: t('ctx.alert'), icon: 'bell' as const, onSelect: () => navigate(`/alerts?symbol=${encodeURIComponent(tv)}`, { viewTransition: true }) },
     { label: t('ctx.position'), icon: 'portfolio' as const, onSelect: () => navigate(`/portfolio?symbol=${encodeURIComponent(tv)}`, { viewTransition: true }) },
-    { label: t('ctx.remove'), icon: 'trash' as const, danger: true, separatorBefore: true, onSelect: () => void removeWatch(tv) },
+    { label: t('ctx.remove'), icon: 'trash' as const, danger: true, separatorBefore: true, onSelect: () => void remove(tv) },
   ]
   const limitLabel = Number.isFinite(watchLimit) ? t('watchlist.count', { count: watchlist.length, limit: watchLimit }) : String(watchlist.length)
 
@@ -93,7 +96,7 @@ export function Watchlist({ compact = false, current, limit, title }: { compact?
             const info = getSymbol(tv)
             const quote = quotes[tv]
             const removeBtn = !compact && (
-              <button className="icon-btn" aria-label={`${t('watchlist.remove')} ${displayTicker(tv)}`} onClick={() => void removeWatch(tv)}>
+              <button className="icon-btn" aria-label={`${t('watchlist.remove')} ${displayTicker(tv)}`} onClick={() => void remove(tv)}>
                 <Icon name="trash" size={18} />
               </button>
             )

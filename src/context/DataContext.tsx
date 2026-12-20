@@ -3,7 +3,7 @@ import { useAuth } from './AuthContext'
 import { supabase } from '../lib/supabase'
 import { readJson, writeJson } from '../lib/storage'
 import { PLAN_LIMITS } from '../config'
-import type { AlertDirection, Position, PriceAlert } from '../lib/types'
+import type { AlertDirection, InvestmentNote, Position, PriceAlert } from '../lib/types'
 
 // Toutes les données personnelles passent par ici.
 // Invité : stockage local de l'appareil. Connecté : base Supabase.
@@ -22,11 +22,14 @@ interface DataValue {
   alerts: PriceAlert[]
   addAlert: (a: { symbol: string; direction: AlertDirection; target: number }) => Promise<AddResult>
   removeAlert: (id: string) => Promise<void>
+  notes: Record<string, InvestmentNote>
+  saveNote: (n: Omit<InvestmentNote, 'updated_at'>) => Promise<boolean>
+  deleteNote: (symbol: string) => Promise<void>
 }
 
 const DataContext = createContext<DataValue | null>(null)
 
-const GUEST = { watch: 'tg.guest.watchlist', positions: 'tg.guest.positions', alerts: 'tg.guest.alerts' }
+const GUEST = { watch: 'tg.guest.watchlist', positions: 'tg.guest.positions', alerts: 'tg.guest.alerts', notes: 'tg.guest.notes' }
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()))
 
@@ -37,6 +40,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [watchlist, setWatchlist] = useState<string[]>([])
   const [positions, setPositions] = useState<Position[]>([])
   const [alerts, setAlerts] = useState<PriceAlert[]>([])
+  const [notes, setNotes] = useState<Record<string, InvestmentNote>>({})
 
   const db = user && supabase ? supabase : null
 
@@ -47,13 +51,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setWatchlist(readJson<string[]>(GUEST.watch, []))
       setPositions(readJson<Position[]>(GUEST.positions, []))
       setAlerts(readJson<PriceAlert[]>(GUEST.alerts, []))
+      setNotes(readJson<Record<string, InvestmentNote>>(GUEST.notes, {}))
       setLoading(false)
       return
     }
-    const [w, p, a] = await Promise.all([
+    const [w, p, a, n] = await Promise.all([
       db.from('watchlist_items').select('symbol').order('position').order('created_at'),
       db.from('positions').select('id,symbol,quantity,buy_price,currency,bought_at').order('created_at'),
       db.from('price_alerts').select('id,symbol,direction,target,active,triggered_at,triggered_price').order('created_at', { ascending: false }),
+      db.from('investment_notes').select('symbol,thesis,target,review_at,updated_at'),
     ])
     let list = (w.data ?? []).map((r) => r.symbol as string)
 
@@ -70,6 +76,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setWatchlist(list)
     setPositions((p.data ?? []).map((r) => ({ ...r, quantity: Number(r.quantity), buy_price: Number(r.buy_price) })) as Position[])
     setAlerts((a.data ?? []).map((r) => ({ ...r, target: Number(r.target) })) as PriceAlert[])
+    setNotes(Object.fromEntries((n.data ?? []).map((r) => [r.symbol, { ...r, target: r.target === null ? null : Number(r.target) } as InvestmentNote])))
     setLoading(false)
   }, [db, user, ready])
 
@@ -133,6 +140,25 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         return 'ok'
       },
+      notes,
+      async saveNote(note) {
+        const full: InvestmentNote = { ...note, updated_at: new Date().toISOString() }
+        if (db) {
+          const { error } = await db.from('investment_notes').upsert({ ...note }, { onConflict: 'user_id,symbol' })
+          if (error) return false
+        }
+        const next = { ...notes, [note.symbol]: full }
+        if (!db) saveGuest(GUEST.notes, next)
+        setNotes(next)
+        return true
+      },
+      async deleteNote(symbol) {
+        const next = { ...notes }
+        delete next[symbol]
+        if (db) await db.from('investment_notes').delete().eq('symbol', symbol)
+        else saveGuest(GUEST.notes, next)
+        setNotes(next)
+      },
       async removeAlert(id) {
         const next = alerts.filter((a) => a.id !== id)
         if (db) await db.from('price_alerts').delete().eq('id', id)
@@ -140,7 +166,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setAlerts(next)
       },
     }
-  }, [loading, watchlist, positions, alerts, limits, db])
+  }, [loading, watchlist, positions, alerts, notes, limits, db])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }
