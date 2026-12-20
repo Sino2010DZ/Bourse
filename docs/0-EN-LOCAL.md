@@ -37,3 +37,17 @@ L’iPhone doit être sur le **même Wi-Fi** que l’ordinateur. Dans la fenêtr
 - Les prix et graphiques viennent de TradingView : il faut quand même Internet.
 - Votre watchlist locale est séparée de celle du site en ligne (ce sont deux adresses différentes).
 - Pour récupérer une nouvelle version : retéléchargez le ZIP (étape 2).
+
+## Mettre à jour (Mac)
+
+- **Si vous avez déjà le dossier `Bourse-main` sur le Bureau** : double-cliquez sur
+  **`Mettre-a-jour-Mac.command`** (la première fois : clic droit → Ouvrir).
+- **Sinon**, dans Terminal :
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Sino2010DZ/Bourse/main/Mettre-a-jour-Mac.command | bash
+  ```
+
+La mise à jour télécharge la dernière version, l'installe dans `~/Desktop/Bourse-main` et ouvre
+le site. **Vos données sont conservées** (elles sont dans votre navigateur, à l'adresse
+`localhost:5173`). Par précaution, faites tout de même une sauvegarde avant :
+Paramètres → Mes données → *Télécharger une sauvegarde*.

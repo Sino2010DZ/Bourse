@@ -16,12 +16,25 @@ interface Props {
 
 function TradingViewWidgetBase({ widget, config, className, height, attribution = true }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  const wrap = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  // Chargement paresseux : le widget n'est créé qu'à l'approche de l'écran,
+  // ce qui allège beaucoup l'ouverture des pages qui en contiennent plusieurs.
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
   const json = JSON.stringify(config)
 
   useEffect(() => {
+    if (near || !wrap.current) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect() }
+    }, { rootMargin: '400px 0px' })
+    io.observe(wrap.current)
+    return () => io.disconnect()
+  }, [near])
+
+  useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || !near) return
     setReady(false)
     el.innerHTML = ''
     const inner = document.createElement('div')
@@ -47,10 +60,10 @@ function TradingViewWidgetBase({ widget, config, className, height, attribution 
     })
     watch.observe(el, { childList: true, subtree: true })
     return () => { watch.disconnect(); window.clearTimeout(fallback); el.innerHTML = '' }
-  }, [widget, json])
+  }, [widget, json, near])
 
   return (
-    <div className={`tv-wrap ${ready ? 'ready' : ''} ${className ?? ''}`} style={{ height }}>
+    <div ref={wrap} className={`tv-wrap ${ready ? 'ready' : ''} ${className ?? ''}`} style={{ height }}>
       <div className="tradingview-widget-container" ref={ref} style={{ height: '100%', width: '100%' }} />
       {attribution && (
         <a className="tv-credit" href="https://www.tradingview.com/" target="_blank" rel="noopener nofollow">

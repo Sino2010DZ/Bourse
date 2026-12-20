@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { readJson, writeJson } from '../lib/storage'
 import { PLAN_LIMITS } from '../config'
 import type { AlertDirection, InvestmentNote, Position, PriceAlert } from '../lib/types'
+import type { Backup } from '../lib/backup'
 
 // Toutes les données personnelles passent par ici.
 // Invité : stockage local de l'appareil. Connecté : base Supabase.
@@ -19,12 +20,14 @@ interface DataValue {
   positions: Position[]
   addPosition: (p: Omit<Position, 'id'>) => Promise<AddResult>
   removePosition: (id: string) => Promise<void>
+  updatePosition: (id: string, patch: Partial<Omit<Position, 'id'>>) => Promise<AddResult>
   alerts: PriceAlert[]
   addAlert: (a: { symbol: string; direction: AlertDirection; target: number }) => Promise<AddResult>
   removeAlert: (id: string) => Promise<void>
   notes: Record<string, InvestmentNote>
   saveNote: (n: Omit<InvestmentNote, 'updated_at'>) => Promise<boolean>
   deleteNote: (symbol: string) => Promise<void>
+  importBackup: (b: Backup) => Promise<{ watchlist: number; positions: number; alerts: number; notes: number }>
 }
 
 const DataContext = createContext<DataValue | null>(null)
@@ -120,6 +123,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         return 'ok'
       },
+      async updatePosition(id, patch) {
+        if (db) {
+          const { error } = await db.from('positions').update(patch).eq('id', id)
+          if (error) return error.code === '42501' ? 'forbidden' : 'error'
+        }
+        const next = positions.map((p) => (p.id === id ? { ...p, ...patch } : p))
+        if (!db) saveGuest(GUEST.positions, next)
+        setPositions(next)
+        return 'ok'
+      },
       async removePosition(id) {
         const next = positions.filter((p) => p.id !== id)
         if (db) await db.from('positions').delete().eq('id', id)
@@ -152,6 +165,32 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setNotes(next)
         return true
       },
+      // Restauration : ajoute ce qui manque, sans rien effacer ni dupliquer.
+      async importBackup(b) {
+        const watchAdd = b.watchlist.filter((s) => !watchlist.includes(s)).slice(0, Math.max(0, limits.watchlist - watchlist.length))
+        const sameKey = (p: Omit<Position, 'id'>) => `${p.symbol}|${p.quantity}|${p.buy_price}|${p.bought_at ?? ''}`
+        const existingPos = new Set(positions.map(sameKey))
+        const posAdd = limits.portfolio ? b.positions.filter((p) => !existingPos.has(sameKey(p))) : []
+        const existingAlerts = new Set(alerts.filter((a) => a.active).map((a) => `${a.symbol}|${a.direction}|${a.target}`))
+        const alertAdd = limits.alerts ? b.alerts.filter((a) => !existingAlerts.has(`${a.symbol}|${a.direction}|${a.target}`)) : []
+        const notesAdd = b.notes.filter((n) => !notes[n.symbol])
+        if (db) {
+          if (watchAdd.length) await db.from('watchlist_items').insert(watchAdd.map((symbol, i) => ({ symbol, position: watchlist.length + i })))
+          if (posAdd.length) await db.from('positions').insert(posAdd)
+          if (alertAdd.length) await db.from('price_alerts').insert(alertAdd)
+          if (notesAdd.length) await db.from('investment_notes').insert(notesAdd)
+          await load()
+        } else {
+          const now = new Date().toISOString()
+          const w = [...watchlist, ...watchAdd]
+          const p = [...positions, ...posAdd.map((x) => ({ ...x, id: uid() }))]
+          const a = [...alertAdd.map((x) => ({ ...x, id: uid(), active: true, triggered_at: null, triggered_price: null })), ...alerts]
+          const n = { ...notes, ...Object.fromEntries(notesAdd.map((x) => [x.symbol, { ...x, updated_at: now }])) }
+          saveGuest(GUEST.watch, w); saveGuest(GUEST.positions, p); saveGuest(GUEST.alerts, a); saveGuest(GUEST.notes, n)
+          setWatchlist(w); setPositions(p); setAlerts(a); setNotes(n)
+        }
+        return { watchlist: watchAdd.length, positions: posAdd.length, alerts: alertAdd.length, notes: notesAdd.length }
+      },
       async deleteNote(symbol) {
         const next = { ...notes }
         delete next[symbol]
@@ -166,7 +205,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setAlerts(next)
       },
     }
-  }, [loading, watchlist, positions, alerts, notes, limits, db])
+  }, [loading, watchlist, positions, alerts, notes, limits, db, load])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }

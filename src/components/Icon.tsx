@@ -1,5 +1,8 @@
 // Petites icônes en SVG (aucune dépendance externe).
 const PATHS = {
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
+  compare: 'M4 18l5-6 4 3 7-9M4 12l5 2 4-6 7 4',
   speaker: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11',
   stop: 'M7 7h10v10H7z',
   home: 'M3.5 11L12 3.5l8.5 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20',

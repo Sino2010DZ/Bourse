@@ -24,7 +24,18 @@ const CURRENCIES = ['CHF', 'EUR', 'USD', 'GBP', 'GBX']
 export function Portfolio() {
   const { t, formatMoney, formatNumber } = useI18n()
   const { plan } = useAuth()
-  const { positions, addPosition, removePosition } = useData()
+  const { positions, addPosition, removePosition, updatePosition } = useData()
+  const [editing, setEditing] = useState<{ id: string; quantity: string; buy_price: string; bought_at: string } | null>(null)
+  const saveEdit = async () => {
+    if (!editing) return
+    const q = Number(editing.quantity.replace(',', '.'))
+    const p = Number(editing.buy_price.replace(',', '.'))
+    if (!(q > 0) || !(p >= 0)) return setError(t('portfolio.invalid'))
+    const r = await updatePosition(editing.id, { quantity: q, buy_price: p, bought_at: editing.bought_at || null })
+    if (r !== 'ok') return setError(t('common.error'))
+    setError(null)
+    setEditing(null)
+  }
   const [params] = useSearchParams()
   const initial = params.get('symbol')
   const [symbol, setSymbol] = useState<string | null>(initial && getSymbol(initial) ? initial : null)
@@ -106,17 +117,36 @@ export function Portfolio() {
               </thead>
               <tbody>
                 {rows.map((r) => (
+                  editing?.id === r.position.id ? (
+                  <tr key={r.position.id} className="editing">
+                    <td><span className="sym">{displayTicker(r.position.symbol)}</span>
+                      <div className="muted small">{getSymbol(r.position.symbol)?.name}</div></td>
+                    <td><input aria-label={t('portfolio.quantity')} inputMode="decimal" value={editing.quantity} onChange={(e) => setEditing({ ...editing, quantity: e.target.value })} /></td>
+                    <td><input aria-label={t('portfolio.buyPrice')} inputMode="decimal" value={editing.buy_price} onChange={(e) => setEditing({ ...editing, buy_price: e.target.value })} /></td>
+                    <td colSpan={3}><input aria-label={t('portfolio.date')} type="date" value={editing.bought_at} onChange={(e) => setEditing({ ...editing, bought_at: e.target.value })} /></td>
+                    <td className="row-actions">
+                      <button className="icon-btn" aria-label={t('portfolio.saveEdit')} onClick={() => void saveEdit()}><Icon name="check" size={18} /></button>
+                      <button className="icon-btn" aria-label={t('common.cancel')} onClick={() => setEditing(null)}><Icon name="close" size={18} /></button>
+                    </td>
+                  </tr>
+                  ) : (
                   <tr key={r.position.id}>
                     <td><Link to={symbolPath(r.position.symbol)} className="sym">{displayTicker(r.position.symbol)}</Link>
                       <div className="muted small">{getSymbol(r.position.symbol)?.name}</div></td>
                     <td>{formatNumber(r.position.quantity)}</td>
-                    <td>{money(r.position.buy_price, r.position.currency)}</td>
+                    <td>{money(r.position.buy_price, r.position.currency)}
+                      {r.position.bought_at && <div className="muted small">{t('portfolio.boughtOn', { date: new Date(r.position.bought_at).toLocaleDateString() })}</div>}</td>
                     <td className="price-td">{r.price === null ? <PriceCell symbol={r.position.symbol} /> : money(r.price, r.position.currency)}</td>
                     <td>{money(r.value, r.position.currency)}</td>
                     <td>{r.pnl === null ? '—' : <><span className={r.pnl >= 0 ? 'up' : 'down'}>{money(r.pnl, r.position.currency)}</span> <Change pct={r.pnlPct ?? 0} /></>}</td>
-                    <td><button className="icon-btn" aria-label={t('common.delete')}
-                      onClick={async () => { if (await guard(r.position.symbol, 'position')) await removePosition(r.position.id) }}><Icon name="trash" size={18} /></button></td>
+                    <td className="row-actions">
+                      <button className="icon-btn" aria-label={`${t('portfolio.edit')} ${displayTicker(r.position.symbol)}`}
+                        onClick={() => setEditing({ id: r.position.id, quantity: String(r.position.quantity), buy_price: String(r.position.buy_price), bought_at: r.position.bought_at ?? '' })}><Icon name="edit" size={18} /></button>
+                      <button className="icon-btn" aria-label={t('common.delete')}
+                        onClick={async () => { if (await guard(r.position.symbol, 'position')) await removePosition(r.position.id) }}><Icon name="trash" size={18} /></button>
+                    </td>
                   </tr>
+                  )
                 ))}
               </tbody>
             </table>
