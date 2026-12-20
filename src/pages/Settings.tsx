@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useTheme, type ThemeChoice } from '../context/ThemeContext'
 import { AppearancePanel } from '../components/AppearancePanel'
 import { Segmented } from '../components/Segmented'
+import { DataPanel } from '../components/DataPanel'
 import { useInstallPrompt } from '../components/InstallBanner'
 import { NotificationsControl } from './Alerts'
 import { isStandalone } from '../lib/push'
@@ -105,6 +106,8 @@ export function Settings() {
             : <p className="small muted">{t('account.installIos')}</p>}
         </div>
       </section>
+
+      <DataPanel />
 
       <section className="card glass settings">
         <h2>{t('settingsPage.legal')}</h2>

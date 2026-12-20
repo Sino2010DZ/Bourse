@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useI18n, type MessageKey } from '../i18n'
 import { useTheme } from '../context/ThemeContext'
 import { useData } from '../context/DataContext'
@@ -14,6 +14,7 @@ import { AnimatedNumber } from '../components/AnimatedNumber'
 import { readJson, writeJson } from '../lib/storage'
 import { LAST_SYMBOL_KEY } from './Charts'
 import { ThesisCard } from '../components/ThesisCard'
+import { SymbolSearch } from '../components/SymbolSearch'
 import { useThesisGuard } from '../components/ThesisGuard'
 
 // Périodes du graphique : intervalle des bougies + plage affichée.
@@ -36,6 +37,16 @@ export function SymbolPage() {
   const [period, setPeriod] = useState<Period>('y1')
   const [mode, setModeState] = useState<'candles' | 'line'>(() => readJson('tg.chartMode', 'candles'))
   const setMode = (m: 'candles' | 'line') => { setModeState(m); writeJson('tg.chartMode', m) }
+  // Comparaison avec une autre valeur (gardée dans l'adresse : ?vs=SIX:NOVN)
+  const [params, setParams] = useSearchParams()
+  const vs = params.get('vs')?.toUpperCase() ?? null
+  const versus = vs && vs !== tv ? getSymbol(vs) : null
+  const [picking, setPicking] = useState(false)
+  const setVersus = (sym: string | null) => {
+    setPicking(false)
+    setParams(sym ? { vs: sym } : {}, { replace: true })
+  }
+  const chartMode = versus ? 'candles' : mode
   const [msg, setMsg] = useState<string | null>(null)
   const { quotes } = useQuotes(info ? [tv] : [])
   const guard = useThesisGuard()
@@ -84,10 +95,24 @@ export function SymbolPage() {
             <div className="card-head" style={{ marginBottom: 0, flexWrap: 'wrap' }}>
               <Segmented label={t('symbol.periodsLabel')} value={period} onChange={setPeriod}
                 options={(Object.keys(PERIODS) as Period[]).map((p) => ({ value: p, label: t(`symbol.periods.${p}` as MessageKey) }))} />
-              <Segmented label={t('symbol.chartType')} role="radiogroup" value={mode} onChange={setMode}
+              <div className="actions" style={{ alignItems: 'center' }}>
+              {versus ? (
+                <span className="chip on compare-chip">{t('symbol.versus', { name: versus.name })}
+                  <button type="button" className="chip-x" aria-label={t('symbol.removeCompare')} onClick={() => setVersus(null)}><Icon name="close" size={14} /></button>
+                </span>
+              ) : (
+                <button type="button" className="btn btn-sm" onClick={() => setPicking((v) => !v)} aria-expanded={picking}><Icon name="compare" size={16} /> {t('symbol.compare')}</button>
+              )}
+              <Segmented label={t('symbol.chartType')} role="radiogroup" value={chartMode} onChange={(m) => { if (versus) setVersus(null); setMode(m) }}
                 options={[{ value: 'candles', label: t('symbol.candles') }, { value: 'line', label: t('symbol.line') }]} />
+              </div>
             </div>
-            {mode === 'line' ? (
+            {picking && (
+              <div className="compare-search" aria-label={t('symbol.compareWith')}>
+                <SymbolSearch autoFocus onSelect={(s2) => setVersus(s2.tv)} />
+              </div>
+            )}
+            {chartMode === 'line' ? (
               <TradingViewWidget widget="symbol-overview" className="chart" attribution={false}
                 config={{
                   symbols: [[info.name, `${tv}|${PERIODS[period].range}`]], chartOnly: true, width: '100%', height: '100%', autosize: true,
@@ -118,10 +143,11 @@ export function SymbolPage() {
                 calendar: false,
                 withdateranges: false,
                 studies: ['MASimple@tv-basicstudies'],
+                ...(versus ? { compareSymbols: [{ symbol: versus.tv, position: 'SameScale' }] } : {}),
                 support_host: 'https://www.tradingview.com',
               }} />
             )}
-            <p className="muted small">{mode === 'candles' ? `${t('symbol.indicators')} · ` : ''}{t('watchlist.delayed')}</p>
+            <p className="muted small">{chartMode === 'candles' ? `${t('symbol.indicators')} · ` : ''}{t('watchlist.delayed')}</p>
           </section>
 
           <div className="grid-2">

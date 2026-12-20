@@ -46,3 +46,14 @@ choisie si l'appareil en possède une.
 ### Projection d'épargne
 Capital de départ (ou « Partir de mon portefeuille »), épargne mensuelle, durée (1–40 ans),
 trois rendements annuels hypothétiques réglables (0–12 %). Réglages mémorisés sur l'appareil.
+
+## Améliorations suivantes
+
+| Amélioration | Où |
+|---|---|
+| **Comparer deux valeurs** sur le même graphique (en %), lien partageable (`?vs=`) | Page d'une valeur → *Comparer* |
+| **Modifier une position** (quantité, prix, date d'achat) | Portefeuille → crayon |
+| **Sauvegarde / restauration** de toutes vos données, sans doublons | Paramètres → Mes données |
+| **Export du portefeuille en tableur** (Excel suisse : « ; » et virgule décimale, total en CHF) | Paramètres → Mes données |
+| **Chargement paresseux** des graphiques et actualités : ils ne se chargent qu'en approchant de l'écran | Partout |
+| **Mise à jour en un double-clic** sur Mac | `Mettre-a-jour-Mac.command` |

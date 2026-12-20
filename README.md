@@ -34,6 +34,9 @@ alertes), sans publicité ni page Premium. Le code du Premium payant est gardé 
 | Application Mac native : vrai fond d’écran à travers le verre | ✅ codée, à compiler sur Mac |
 | **Inédit** : horloge mondiale des bourses, radiographie du portefeuille, effet du franc suisse | ✅ |
 | **Inédit** : journal de thèse, pare-feu émotionnel, briefing vocal, projection d’épargne | ✅ |
+| Comparaison de deux valeurs, modification des positions | ✅ |
+| Sauvegarde / restauration des données, export du portefeuille en tableur | ✅ |
+| Mise à jour en un double-clic sur Mac (`Mettre-a-jour-Mac.command`) | ✅ |
 | Mode clair / sombre | ✅ |
 | App installable (PWA), iPhone compris | ✅ |
 | Message d’avertissement, CGU, confidentialité, bandeau cookies | ✅ |

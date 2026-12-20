@@ -44,7 +44,7 @@ test('fond d’écran personnel', async ({ page }) => {
   await page.goto('/settings')
   // Petite image PNG de 2×2 pixels
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGM4UWEDRwzEcQBykhfBWhDcSAAAAABJRU5ErkJggg==', 'base64')
-  await page.locator('input[type=file]').setInputFiles({ name: 'bureau.png', mimeType: 'image/png', buffer: png })
+  await page.locator('input[type=file][accept="image/*"]').setInputFiles({ name: 'bureau.png', mimeType: 'image/png', buffer: png })
   await expect(page.locator('.wallpaper img')).toHaveAttribute('src', /^data:image\/jpeg/)
   await page.reload()
   await expect(page.locator('.wallpaper')).toHaveAttribute('data-wp', 'custom')
